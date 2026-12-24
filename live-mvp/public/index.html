@@ -2,122 +2,337 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2e24">
+<meta name="description" content="WaitLess — live lunch queue, token and food pre-booking for one hotel. Pay at hotel.">
 <title>WaitLess — Live Lunch Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#fff8ec;--card:#fff;--ink:#221a12;--muted:#7a6a58;--brand:#e8590c;--green:#2b8a3e;--yellow:#e67700;--red:#c92a2a;--line:#f0e2cc}
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:var(--brand);color:#fff;padding:18px 16px} header h1{margin:0;font-size:26px} header p{margin:4px 0 0;opacity:.92}
-  main{max-width:760px;margin:0 auto;padding:16px}
-  .tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;padding:12px;border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:700;cursor:pointer}
-  .tabs button.on{background:var(--ink);color:#fff}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-  .crowd{font-size:18px;font-weight:800}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
-  .green{background:var(--green)}.yellow{background:var(--yellow)}.red{background:var(--red)}
-  label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:var(--muted)}
-  input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
-  button.primary{width:100%;padding:14px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:14px}
-  button.small{padding:8px 12px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:700;cursor:pointer}
-  button.danger{color:var(--red)} button:disabled{opacity:.45;cursor:not-allowed}
-  .menu-row,.qrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
-  .menu-row:last-child,.qrow:last-child{border-bottom:0}
-  .grow{flex:1}.muted{color:var(--muted);font-size:13px}.sold{color:var(--red);font-weight:800}
-  .qty{display:flex;align-items:center;gap:8px}.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
-  .token-big{font-size:54px;font-weight:900;line-height:1;text-align:center;margin:8px 0}
-  .hold{background:#fff3bf;border:1px solid #ffe066;border-radius:12px;padding:12px;text-align:center;font-weight:800}
-  .called{background:#ffe3e3;border-color:#ffa8a8}.ok{background:#d3f9d8;border-color:#8ce99a}
-  .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.counts div{background:#fff8ec;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-  .counts b{font-size:22px;display:block}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-  .toast{position:fixed;left:16px;right:16px;bottom:16px;background:var(--ink);color:#fff;padding:13px 16px;border-radius:12px;display:none;z-index:9}
-  .hidden{display:none!important} .tag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:#ffe8cc}
+:root{
+  --ink:#12211b; --muted:#63736a; --cream:#f7f2e7; --paper:#fffdf8;
+  --deep:#0b2e24; --deep2:#104233; --gold:#c9a227; --gold2:#e7c65a;
+  --saffron:#e8590c; --green:#1f9d55; --amber:#e67700; --red:#d64545;
+  --line:#e7ddc8; --shadow:0 18px 45px rgba(11,46,36,.14); --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
+  radial-gradient(900px 420px at 85% -80px,rgba(201,162,39,.28),transparent 60%),
+  radial-gradient(700px 380px at -10% 240px,rgba(16,66,51,.16),transparent 60%),var(--cream);
+  color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid rgba(201,162,39,.75);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 110px}
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(11,46,36,.92);color:#fff;border-bottom:1px solid rgba(231,198,90,.35)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.2px;font-size:20px}
+.logo-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--deep);font-size:20px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.logo small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#d8e6dd;font-weight:700}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pillbtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px}
+.pillbtn.on{background:var(--gold);border-color:var(--gold);color:var(--deep)}
+.live-dot{width:9px;height:9px;border-radius:50%;background:#37e08b;display:inline-block;box-shadow:0 0 0 0 rgba(55,224,139,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(55,224,139,0)}100%{box-shadow:0 0 0 0 rgba(55,224,139,0)}}
+/* ---------- hero ---------- */
+.hero{margin-top:22px;border-radius:30px;overflow:hidden;color:#fff;box-shadow:var(--shadow);position:relative;
+  background:linear-gradient(120deg,rgba(11,46,36,.97),rgba(16,66,51,.9) 55%,rgba(90,64,10,.88)),
+  radial-gradient(600px 300px at 90% 0%,rgba(231,198,90,.5),transparent 60%)}
+.hero-in{padding:30px 26px 24px;position:relative}
+.eyebrow{letter-spacing:.24em;text-transform:uppercase;font-size:11px;font-weight:900;color:var(--gold2)}
+.hero h1{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,6vw,58px);line-height:1.02;margin:10px 0 8px;font-weight:700}
+.hero .tagline{font-size:clamp(15px,2.4vw,19px);color:#e9f2ec;max-width:640px;margin:0}
+.hero .area{margin-top:10px;color:#cfe0d5;font-weight:700}
+.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+.stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px;backdrop-filter:blur(8px)}
+.stat b{font-size:clamp(22px,4vw,32px);display:block;line-height:1}
+.stat span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#d8e6dd;font-weight:800}
+.meter{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:18px}
+.meter i{display:block;height:100%;border-radius:99px;transition:width .7s ease;background:linear-gradient(90deg,#37e08b,var(--gold2),#ff7a59)}
+.crowd-line{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-weight:800;flex-wrap:wrap}
+.crowd-line .muted-w{color:#cfe0d5;font-weight:600}
+/* ---------- layout / cards ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
+@media(min-width:920px){.grid.two{grid-template-columns:380px 1fr;align-items:start}.grid.staff{grid-template-columns:1.35fr .9fr;align-items:start}}
+.card{background:rgba(255,253,248,.94);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 10px 30px rgba(11,46,36,.07)}
+.card h2{font-family:Fraunces,Georgia,serif;font-size:26px;margin:0 0 6px}
+.card h3{margin:0 0 10px;font-size:17px}
+.sub{color:var(--muted);margin:0 0 14px;line-height:1.5}
+label{display:block;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+input,select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus{border-color:var(--gold);outline:3px solid rgba(201,162,39,.25)}
+.btn{border:0;border-radius:15px;padding:14px 18px;font-weight:900;background:linear-gradient(145deg,var(--deep2),var(--deep));color:#fff;box-shadow:0 12px 24px rgba(11,46,36,.22);transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px)} .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.gold{background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--deep)}
+.btn.wide{width:100%}
+.btn.small{padding:9px 13px;border-radius:11px;font-size:14px;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid #f3c2c2}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.seg{display:flex;background:#e9dfc9;border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:11px;font-weight:900;color:var(--deep)}
+.seg button.on{background:var(--deep);color:#fff;box-shadow:0 8px 18px rgba(11,46,36,.25)}
+.viewtabs{margin-top:18px}
+/* ---------- fit checker ---------- */
+.fit-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fit-options button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px 8px;font-weight:900;color:var(--deep)}
+.fit-options button b{font-size:24px;display:block}
+.fit-options button.on{border-color:var(--gold);background:#fff7dd;box-shadow:0 10px 22px rgba(201,162,39,.2)}
+.verdict{margin-top:14px;border-radius:16px;padding:15px;font-weight:800;line-height:1.5}
+.verdict.ok{background:#e4f7ea;border:1px solid #9fe3b6}
+.verdict.tight{background:#fff3d6;border:1px solid #f0d48a}
+.verdict.no{background:#ffe7e7;border:1px solid #f3b3b3}
+.rule{margin-top:14px;background:#fff7dd;border:1px dashed var(--gold);border-radius:16px;padding:14px;line-height:1.55}
+/* ---------- menu ---------- */
+.menu-tools{display:grid;gap:12px;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:900;color:var(--deep)}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.menu-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.menu-grid{grid-template-columns:1fr 1fr}}
+.dish{border:1px solid var(--line);border-radius:18px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden}
+.dish:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(var(--gold2),var(--saffron))}
+.dish.soldout{opacity:.58;filter:grayscale(.35)}
+.dish h4{margin:0;font-size:16px;padding-left:6px}
+.dish p{margin:0;color:var(--muted);font-size:13px;line-height:1.45;padding-left:6px;flex:1}
+.badges{display:flex;gap:6px;flex-wrap:wrap;padding-left:6px}
+.badge{font-size:11px;font-weight:900;letter-spacing:.04em;padding:4px 8px;border-radius:999px;background:#eef4ef;color:var(--deep)}
+.badge.veg{color:#137333}.badge.non-veg{color:#b3261e}.badge.pop{background:#fff0c2;color:#7a5b00}.badge.sold{background:#ffe1e1;color:var(--red)}
+.dish-foot{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
+.price{font-size:19px;font-weight:900}
+.qty{display:flex;align-items:center;gap:9px}
+.qty button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--cream);font-size:19px;font-weight:900;color:var(--deep)}
+.qty b{min-width:18px;text-align:center}
+.empty{text-align:center;color:var(--muted);padding:34px 16px;border:1.5px dashed var(--line);border-radius:18px;background:#fff}
+.cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:45;width:min(680px,calc(100% - 24px));
+  background:rgba(11,46,36,.96);color:#fff;border:1px solid rgba(231,198,90,.45);border-radius:20px;padding:13px 15px;
+  display:none;align-items:center;gap:14px;box-shadow:0 22px 45px rgba(0,0,0,.3);backdrop-filter:blur(12px)}
+.cartbar.show{display:flex}.cartbar .grow{flex:1}.cartbar b{font-size:19px}.cartbar span{color:#cfe0d5;font-size:13px}
+/* ---------- token ---------- */
+.token-card{border:2px solid var(--gold);background:linear-gradient(160deg,#fffdf4,#fff6da)}
+.token-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.token-big{font-family:Fraunces,Georgia,serif;font-size:clamp(72px,18vw,118px);line-height:.95;font-weight:700;color:var(--deep)}
+.status-chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 12px;font-weight:900;background:#e4f7ea;color:#137333}
+.status-chip.called{background:#ffe1e1;color:#b3261e}.status-chip.cancelled{background:#eee;color:#666}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:20px 0 8px}
+.step{text-align:center;font-size:12px;font-weight:900;color:var(--muted)}
+.step i{display:block;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:#e9dfc9;color:var(--deep);font-style:normal;line-height:30px}
+.step.done{color:var(--deep)}.step.done i{background:var(--deep);color:#fff}
+.step.now i{background:var(--gold);color:var(--deep);box-shadow:0 0 0 6px rgba(201,162,39,.22)}
+.hold{border-radius:18px;padding:17px;text-align:center;font-weight:900;line-height:1.55;background:#fff3bf;border:1px solid #ecd27a}
+.hold.called{background:#ffe3e3;border-color:#f0a8a8;font-size:19px}
+.hold.ok{background:#d9f7e3;border-color:#8ce99a}
+.countdown{font-size:42px;line-height:1.1;font-variant-numeric:tabular-nums}
+.token-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.token-meta div{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}
+.token-meta b{font-size:21px;display:block}.token-meta span{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:900}
+/* ---------- staff ---------- */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{border-radius:18px;padding:16px;background:linear-gradient(150deg,#fff,#f4ecd9);border:1px solid var(--line)}
+.kpi b{font-size:30px;display:block;line-height:1;color:var(--deep)}
+.kpi span{font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.kpi.hero-kpi{background:linear-gradient(145deg,var(--deep2),var(--deep));color:#fff}.kpi.hero-kpi b{color:var(--gold2)}.kpi.hero-kpi span{color:#cfe0d5}
+.queue-card{border:1px solid var(--line);border-left:7px solid var(--amber);border-radius:17px;padding:15px;background:#fff;margin-bottom:11px}
+.queue-card.called{border-left-color:var(--red);background:#fff7f7}
+.queue-card .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:900;padding:4px 9px;border-radius:999px;background:#fff0c2;color:#7a5b00}
+.tag.called{background:#ffe1e1;color:#b3261e}.tag.in{background:#d9f7e3;color:#137333}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.kitchen-row,.staff-menu-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.kitchen-row:last-child,.staff-menu-row:last-child{border-bottom:0}
+.grow{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;z-index:60;background:var(--deep);color:#fff;
+  padding:14px 18px;border-radius:15px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 28px);text-align:center;font-weight:800}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.hidden{display:none!important}
+.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px;line-height:1.6}
+@media(max-width:640px){.hero-grid{grid-template-columns:1fr 1fr}.hero-in{padding:24px 19px}.card{padding:17px}.token-meta{grid-template-columns:1fr 1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>⏱ WaitLess</h1>
-  <p id="hotelLine">Loading hotel…</p>
-</header>
-<main>
-  <div class="tabs">
-    <button id="tabCustomer" class="on" onclick="showView('customer')">Customer</button>
-    <button id="tabStaff" onclick="showView('staff')">Hotel Staff</button>
+<div class="topbar"><div class="topbar-in">
+  <div class="logo"><span class="logo-mark">⏱</span><span>WaitLess<small>Live lunch queue</small></span></div>
+  <div class="top-actions">
+    <span class="pillbtn" aria-live="polite"><span class="live-dot"></span> <span data-i18n="live">LIVE</span></span>
+    <button class="pillbtn" id="langBtn" onclick="toggleLang()">Tanglish</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <header class="hero"><div class="hero-in">
+    <div class="eyebrow" data-i18n="eyebrow">Skip the queue · Eat on time</div>
+    <h1 id="hotelName">Loading…</h1>
+    <p class="tagline" id="hotelTagline"></p>
+    <div class="area" id="hotelArea"></div>
+    <div class="meter" aria-hidden="true"><i id="crowdMeter" style="width:4%"></i></div>
+    <div class="crowd-line"><span id="crowdText">Checking crowd…</span><span class="muted-w" id="crowdSub"></span></div>
+    <div class="hero-grid">
+      <div class="stat"><b id="statCalling">—</b><span data-i18n="nowCalling">Now calling</span></div>
+      <div class="stat"><b id="statWaiting">0</b><span data-i18n="waiting">Parties waiting</span></div>
+      <div class="stat"><b id="statWait">0m</b><span data-i18n="estWait">Estimated wait</span></div>
+      <div class="stat"><b id="statTurnover">—</b><span data-i18n="turnover">Tables / hour</span></div>
+    </div>
+  </div></header>
+
+  <div class="seg viewtabs" role="tablist">
+    <button id="tabCustomer" class="on" onclick="showView('customer')" data-i18n="customer">Customer</button>
+    <button id="tabStaff" onclick="showView('staff')" data-i18n="staff">Hotel Staff</button>
   </div>
 
-  <!-- CUSTOMER -->
+  <!-- ================= CUSTOMER ================= -->
   <section id="viewCustomer">
-    <div class="card">
-      <div class="crowd"><span id="crowdDot" class="dot green"></span><span id="crowdText">Checking crowd…</span></div>
-      <p class="muted" id="crowdSub"></p>
-      <p class="muted"><b>5-minute rule:</b> hold starts <b>only when your token is called</b>. Example: token 9 completes → token 10 is called → then token 10 gets 5 minutes. While waiting, no countdown and no auto-cancel.</p>
-    </div>
+    <div class="card hidden token-card" id="myTokenCard" aria-live="polite"></div>
 
-    <div class="card hidden" id="myTokenCard"></div>
+    <div class="grid two">
+      <div>
+        <div class="card">
+          <h2 data-i18n="fitTitle">Will lunch fit your break?</h2>
+          <p class="sub" data-i18n="fitSub">Pick your break. We add live waiting + eating time.</p>
+          <div class="fit-options" id="fitOptions">
+            <button data-break="45" onclick="setBreak(45)"><b>45</b><span data-i18n="minutes">minutes</span></button>
+            <button data-break="60" class="on" onclick="setBreak(60)"><b>60</b><span data-i18n="minutes">minutes</span></button>
+            <button data-break="75" onclick="setBreak(75)"><b>75</b><span data-i18n="minutes">minutes</span></button>
+          </div>
+          <label for="travelMins" data-i18n="travel">Travel time to hotel (minutes)</label>
+          <input id="travelMins" type="number" min="0" max="120" value="10" oninput="renderFit()">
+          <div class="verdict ok" id="fitVerdict">Checking…</div>
+          <div class="rule" id="holdRule"></div>
+        </div>
 
-    <div class="card" id="bookCard">
-      <h2>Take a token</h2>
-      <label>Your name</label><input id="custName" autocomplete="name" placeholder="e.g. Srinath">
-      <label>Mobile number</label><input id="custMobile" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile">
-      <label>Party size</label>
-      <select id="custParty"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
-      <h3>Pre-book food (optional) · Pay at hotel</h3>
-      <div id="menuList"></div>
-      <p><b>Pre-book total: ₹<span id="cartTotal">0</span></b> <span class="muted">(pay at hotel, no online payment)</span></p>
-      <button class="primary" id="takeTokenBtn" onclick="takeToken()">Take token</button>
-      <p class="muted" id="pausedNote"></p>
+        <div class="card" id="bookCard" style="margin-top:18px">
+          <h2 data-i18n="takeToken">Take your token</h2>
+          <p class="sub" data-i18n="takeSub">One active token per mobile. Food is pay-at-hotel — no online payment.</p>
+          <label for="custName" data-i18n="yourName">Your name</label>
+          <input id="custName" autocomplete="name" placeholder="e.g. Srinath">
+          <label for="custMobile" data-i18n="mobile">Mobile number</label>
+          <input id="custMobile" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile">
+          <label for="custParty" data-i18n="party">Party size</label>
+          <select id="custParty"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select>
+          <button class="btn gold wide" id="takeTokenBtn" onclick="takeToken()" style="margin-top:18px" data-i18n="getToken">Get my token →</button>
+          <p class="muted" id="pausedNote"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="menuTitle">Pre-book your food</h2>
+        <p class="sub" data-i18n="menuSub">Kitchen gets a heads-up. Pay at the hotel when you arrive.</p>
+        <div class="menu-tools">
+          <input id="menuSearch" type="search" placeholder="Search meals, biryani, dosa…" oninput="renderMenu()">
+          <div class="chips" id="categoryChips"></div>
+        </div>
+        <div class="menu-grid" id="menuList"></div>
+      </div>
     </div>
   </section>
 
-  <!-- STAFF -->
+  <!-- ================= STAFF ================= -->
   <section id="viewStaff" class="hidden">
-    <div class="card" id="staffLogin">
-      <h2>Staff login</h2>
-      <label>Staff PIN</label><input id="staffPin" type="password" inputmode="numeric" placeholder="PIN">
-      <button class="primary" onclick="staffLogin()">Open staff view</button>
-      <p class="muted">PIN is set with the STAFF_PIN environment variable on the server. Local demo default is documented in README — change it before a real pilot.</p>
+    <div class="card" id="staffLogin" style="max-width:520px;margin:18px auto">
+      <h2>Staff console</h2>
+      <p class="sub">Enter the staff PIN set in the server environment (<code>STAFF_PIN</code>). Never share it with customers.</p>
+      <label for="staffPin">Staff PIN</label>
+      <input id="staffPin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="if(event.key==='Enter')staffLogin()">
+      <button class="btn gold wide" onclick="staffLogin()" style="margin-top:16px">Open staff console →</button>
     </div>
 
     <div id="staffPanel" class="hidden">
-      <div class="card">
-        <h2>Live queue</h2>
-        <div class="counts" id="counts"></div>
-        <button class="primary" onclick="nextTable()">⏭ Next Table — call front token</button>
-        <div class="row" style="margin-top:10px">
-          <button class="small" id="pauseBtn" onclick="togglePause()">Pause booking</button>
-          <button class="small danger" onclick="resetDay()">Reset day</button>
-          <button class="small" onclick="staffLogout()">Logout</button>
+      <div class="card" style="margin-top:18px">
+        <div class="token-top"><div><h2>Today at a glance</h2><p class="sub" style="margin:0">Live queue, kitchen load and revenue heads-up.</p></div>
+        <button class="btn small ghost" onclick="downloadReport()">⬇ Daily report CSV</button></div>
+        <div class="kpis" id="kpis" style="margin-top:16px"></div>
+        <button class="btn gold wide" onclick="nextTable()" style="margin-top:16px;font-size:18px">⏭ Next Table — call front token</button>
+        <div class="row" style="margin-top:11px">
+          <button class="btn small ghost" id="pauseBtn" onclick="togglePause()">Pause booking</button>
+          <button class="btn small danger" onclick="resetDay()">Reset day</button>
+          <button class="btn small ghost" onclick="staffLogout()">Logout</button>
         </div>
       </div>
-      <div class="card"><h3>Queue</h3><div id="queueList"></div></div>
-      <div class="card">
-        <h3>Add walk-in</h3>
-        <div class="row"><input id="walkName" placeholder="Name"><input id="walkParty" type="number" min="1" max="20" value="2"></div>
-        <button class="small" style="margin-top:10px" onclick="addWalkin()">Add walk-in token</button>
-      </div>
-      <div class="card">
-        <h3>Menu — sold out / available</h3><div id="staffMenu"></div>
-        <div class="row" style="margin-top:10px"><input id="newItemName" placeholder="New item name"><input id="newItemPrice" type="number" min="0" placeholder="Price ₹"></div>
-        <button class="small" style="margin-top:10px" onclick="addMenuItem()">Add menu item</button>
-      </div>
-      <div class="card">
-        <h3>Hotel settings</h3>
-        <label>Hotel name</label><input id="setHotelName">
-        <label>Area</label><input id="setArea">
-        <label>Average minutes per table</label><input id="setAvg" type="number" min="1" max="120">
-        <button class="small" style="margin-top:10px" onclick="saveSettings()">Save settings</button>
+
+      <div class="grid staff">
+        <div>
+          <div class="card"><h3>🔔 Live queue board</h3><div id="queueList"></div></div>
+          <div class="card" style="margin-top:18px"><h3>👨‍🍳 Kitchen pre-book summary</h3><div id="kitchenList"></div></div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Add walk-in</h3>
+            <label for="walkName">Name</label><input id="walkName" placeholder="Walk-in name">
+            <div class="row"><div><label for="walkParty">Party</label><input id="walkParty" type="number" min="1" max="20" value="2"></div>
+            <div><label for="walkMobile">Mobile (optional)</label><input id="walkMobile" inputmode="numeric" placeholder="10-digit"></div></div>
+            <button class="btn small" onclick="addWalkin()" style="margin-top:14px">Add walk-in token</button>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h3>Menu manager</h3><div id="staffMenu"></div>
+            <label for="newItemName">New item</label><input id="newItemName" placeholder="Item name">
+            <div class="row"><div><label for="newItemPrice">Price ₹</label><input id="newItemPrice" type="number" min="0" placeholder="120"></div>
+            <div><label for="newItemCategory">Category</label><input id="newItemCategory" placeholder="Meals"></div></div>
+            <div class="row"><div><label for="newItemType">Type</label><select id="newItemType"><option value="veg">Veg</option><option value="non-veg">Non-veg</option></select></div>
+            <div><label for="newItemPopular">Popular?</label><select id="newItemPopular"><option value="">No</option><option value="1">⭐ Bestseller</option></select></div></div>
+            <button class="btn small" onclick="addMenuItem()" style="margin-top:14px">Add menu item</button>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h3>Hotel settings</h3>
+            <label for="setHotelName">Hotel name</label><input id="setHotelName">
+            <label for="setArea">Area</label><input id="setArea">
+            <label for="setTagline">Tagline</label><input id="setTagline">
+            <div class="row"><div><label for="setAvg">Mins / table</label><input id="setAvg" type="number" min="1" max="120"></div>
+            <div><label for="setEating">Eating mins</label><input id="setEating" type="number" min="5" max="120"></div>
+            <div><label for="setTables">Tables</label><input id="setTables" type="number" min="1" max="500"></div></div>
+            <button class="btn small" onclick="saveSettings()" style="margin-top:14px">Save settings</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
-</main>
-<div class="toast" id="toast"></div>
+
+  <p class="footer">WaitLess · Live one-hotel MVP · Pay at hotel · 5-minute hold starts only when your token is called.</p>
+</div>
+
+<div class="cartbar" id="cartBar">
+  <div class="grow"><b id="cartSummary">0 items · ₹0</b><br><span data-i18n="payAtHotel">Pre-book total · pay at hotel</span></div>
+  <button class="btn gold" onclick="document.getElementById('bookCard').scrollIntoView({behavior:'smooth'})" data-i18n="takeTokenShort">Take token</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
+'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state=null, cart={}, myToken=null;
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+let state=null, staffState=null, cart={}, myToken=null, prevStatus=null;
+let category='All', breakMins=60, lang=localStorage.getItem('wl_lang')||'en';
 let myId=localStorage.getItem('wl_token_id'), mySecret=localStorage.getItem('wl_token_secret');
 let staffPin=sessionStorage.getItem('wl_staff_pin')||'';
 
-function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3600)}
+const I18N={
+ en:{live:'LIVE',eyebrow:'Skip the queue · Eat on time',nowCalling:'Now calling',waiting:'Parties waiting',estWait:'Estimated wait',turnover:'Tables / hour',
+ customer:'Customer',staff:'Hotel Staff',fitTitle:'Will lunch fit your break?',fitSub:'Pick your break. We add live waiting + eating time.',minutes:'minutes',
+ travel:'Travel time to hotel (minutes)',takeToken:'Take your token',takeSub:'One active token per mobile. Food is pay-at-hotel — no online payment.',
+ yourName:'Your name',mobile:'Mobile number',party:'Party size',getToken:'Get my token →',menuTitle:'Pre-book your food',
+ menuSub:'Kitchen gets a heads-up. Pay at the hotel when you arrive.',payAtHotel:'Pre-book total · pay at hotel',takeTokenShort:'Take token'},
+ ta:{live:'LIVE',eyebrow:'Queue-la nikka venaam · Time-ku saapdunga',nowCalling:'Ippo call panradhu',waiting:'Wait panra parties',estWait:'Wait time approx',turnover:'Tables / hour',
+ customer:'Customer',staff:'Hotel Staff',fitTitle:'Lunch break-kulla mudiyuma?',fitSub:'Break time select pannunga. Live wait + saapda time add panni sollum.',minutes:'minutes',
+ travel:'Hotel-ku vara time (minutes)',takeToken:'Token edunga',takeSub:'Oru mobile-ku oru active token. Food-ku hotel-la pay pannunga — online payment illa.',
+ yourName:'Unga peru',mobile:'Mobile number',party:'Evlo peru',getToken:'En token kodu →',menuTitle:'Food pre-book pannunga',
+ menuSub:'Kitchen-ku munnaadiye theriyum. Vandha apram hotel-la pay pannunga.',payAtHotel:'Pre-book total · hotel-la pay',takeTokenShort:'Token edu'}
+};
+const L=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+function applyLang(){
+  document.documentElement.lang=lang==='ta'?'ta':'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=L(el.dataset.i18n)});
+  $('langBtn').textContent=lang==='ta'?'English':'Tanglish';
+  $('menuSearch').placeholder=lang==='ta'?'Meals, biryani, dosa thedunga…':'Search meals, biryani, dosa…';
+}
+function toggleLang(){lang=lang==='ta'?'en':'ta';localStorage.setItem('wl_lang',lang);applyLang();renderAll()}
+
+let toastTimer;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3800)}
 async function api(path,opts={}){
   const r=await fetch(path,{headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});
   const data=await r.json().catch(()=>({}));
@@ -129,120 +344,265 @@ function showView(v){
   $('viewStaff').classList.toggle('hidden',v!=='staff');
   $('tabCustomer').classList.toggle('on',v==='customer');
   $('tabStaff').classList.toggle('on',v==='staff');
+  $('cartBar').classList.toggle('show',v==='customer'&&cartCount()>0);
   if(v==='staff'&&staffPin) loadStaff();
 }
+
+/* ------------------------------------------------------------ customer */
 async function loadState(){
-  try{
-    state=await api('/api/state');
-    $('hotelLine').textContent=state.hotel.name+' · '+state.hotel.area;
-    $('crowdDot').className='dot '+state.crowd;
-    $('crowdText').textContent=state.crowd==='green'?'Less crowd — good time':state.crowd==='yellow'?'Medium crowd':'High crowd';
-    $('crowdSub').textContent=state.waitingCount+' parties waiting'+(state.nowCalling?' · Now calling token '+state.nowCalling:'')+' · Estimated wait ≈ '+state.estWaitMins+' min';
-    $('pausedNote').textContent=state.bookingPaused?'Token booking is paused by the hotel right now.':'';
-    $('takeTokenBtn').disabled=state.bookingPaused;
-    renderMenu();
-  }catch(e){ $('crowdText').textContent='Cannot connect to server'; }
+  try{ state=await api('/api/state'); renderAll(); }
+  catch(e){ $('crowdText').textContent=lang==='ta'?'Server connect aagala':'Cannot connect to server'; }
 }
+function renderAll(){ if(!state)return; renderHero(); renderFit(); renderMenu(); }
+function renderHero(){
+  $('hotelName').textContent=state.hotel.name;
+  document.title='WaitLess — '+state.hotel.name;
+  $('hotelTagline').textContent=state.hotel.tagline||'';
+  $('hotelArea').textContent='📍 '+(state.hotel.area||'');
+  $('crowdMeter').style.width=Math.max(4,state.crowdScore)+'%';
+  $('crowdText').textContent=state.bookingPaused
+    ?(lang==='ta'?'⏸ Booking pause pannirukaanga':'⏸ Booking paused by hotel')
+    :state.crowd==='green'?(lang==='ta'?'🟢 Crowd kammi — nalla time':'🟢 Less crowd — good time')
+    :state.crowd==='yellow'?(lang==='ta'?'🟡 Medium crowd':'🟡 Medium crowd')
+    :(lang==='ta'?'🔴 Crowd adhigam':'🔴 High crowd');
+  $('crowdSub').textContent=state.waitingCount+' waiting'+(state.nowCalling?' · calling #'+state.nowCalling:'')+' · kitchen items pending: '+state.kitchenItemsPending;
+  $('statCalling').textContent=state.nowCalling?'#'+state.nowCalling:'—';
+  $('statWaiting').textContent=state.waitingCount;
+  $('statWait').textContent=state.estWaitMins+'m';
+  $('statTurnover').textContent='≈'+state.turnoverPerHour;
+  $('pausedNote').textContent=state.bookingPaused?(lang==='ta'?'Hotel ippo token booking pause pannirukku.':'Token booking is paused by the hotel right now.'):'';
+  $('takeTokenBtn').disabled=state.bookingPaused;
+  $('holdRule').innerHTML=lang==='ta'
+    ?'<b>5-minute rule:</b> hold <b>unga token call panna mattum</b> start aagum. Token 9 mudinju → token 10 call panna → appodhaan token 10-ku 5 minutes. Queue-la wait pannum bodhu countdown-um illa, auto-cancel-um illa.'
+    :'<b>5-minute rule:</b> the hold starts <b>only when your token is called</b>. Token 9 completes → token 10 is called → then token 10 gets 5 minutes. While waiting: no countdown, no auto-cancel.';
+}
+function setBreak(m){breakMins=m;document.querySelectorAll('#fitOptions button').forEach(b=>b.classList.toggle('on',Number(b.dataset.break)===m));renderFit()}
+function renderFit(){
+  if(!state)return;
+  const travel=Math.max(0,Math.min(120,Number($('travelMins').value)||0));
+  const total=travel+state.estWaitMins+state.eatingMins;
+  const spare=breakMins-total;
+  const box=$('fitVerdict');
+  box.className='verdict '+(spare>=10?'ok':spare>=0?'tight':'no');
+  const leaveIn=Math.max(0,state.estWaitMins-travel);
+  box.innerHTML=(spare>=0
+    ?(lang==='ta'?`✅ <b>${breakMins} min break-kulla mudiyum.</b> Travel ${travel}m + wait ${state.estWaitMins}m + saapda ${state.eatingMins}m = <b>${total}m</b> (${spare}m spare).`
+                :`✅ <b>Fits your ${breakMins}-minute break.</b> Travel ${travel}m + wait ${state.estWaitMins}m + eating ${state.eatingMins}m = <b>${total}m</b> (${spare}m spare).`)
+    :(lang==='ta'?`⚠️ <b>${breakMins} min break-ku tight.</b> Total ${total}m varum (${Math.abs(spare)}m over). Token ippove edutha wait kammi aagum.`
+                :`⚠️ <b>Tight for a ${breakMins}-minute break.</b> Total ≈ ${total}m (${Math.abs(spare)}m over). Taking a token now locks your place.`))
+    +`<br><span class="muted">${lang==='ta'?'Leave guidance':'Leave guidance'}: ${leaveIn>0?`≈ ${leaveIn} min-la kelambunga`:'ippove kelambunga / leave now'}.</span>`;
+}
+function cartCount(){return Object.values(cart).reduce((s,q)=>s+q,0)}
+function cartTotal(){return state?state.menu.reduce((s,m)=>s+m.price*(cart[m.id]||0),0):0}
+function setCategory(c){category=c;renderMenu()}
 function renderMenu(){
-  $('menuList').innerHTML=state.menu.map(m=>`
-    <div class="menu-row"><div class="grow"><b>${esc(m.name)}</b><br><span class="muted">₹${m.price}</span>
-    ${m.available?'':' <span class="sold">Sold out</span>'}</div>
-    <div class="qty"><button onclick="changeQty('${m.id}',-1)" ${m.available?'':'disabled'}>−</button>
-    <b>${cart[m.id]||0}</b><button onclick="changeQty('${m.id}',1)" ${m.available?'':'disabled'}>+</button></div></div>`).join('');
-  $('cartTotal').textContent=state.menu.reduce((s,m)=>s+m.price*(cart[m.id]||0),0);
+  if(!state)return;
+  const cats=['All',...state.categories];
+  if(!cats.includes(category))category='All';
+  $('categoryChips').innerHTML=cats.map(c=>`<button class="chip ${c===category?'on':''}" onclick="setCategory('${esc(c).replace(/'/g,"\\'")}')">${esc(c)}</button>`).join('');
+  const q=($('menuSearch').value||'').trim().toLowerCase();
+  const items=state.menu.filter(m=>(category==='All'||m.category===category)&&(!q||(m.name+' '+(m.description||'')+' '+m.category).toLowerCase().includes(q)));
+  $('menuList').innerHTML=items.length?items.map(m=>`
+    <article class="dish ${m.available?'':'soldout'}">
+      <div class="badges">
+        <span class="badge ${m.type==='non-veg'?'non-veg':'veg'}">${m.type==='non-veg'?'🔴 Non-veg':'🟢 Veg'}</span>
+        <span class="badge">${esc(m.category||'Menu')}</span>
+        ${m.popular?'<span class="badge pop">⭐ Bestseller</span>':''}
+        ${m.available?'':'<span class="badge sold">Sold out</span>'}
+      </div>
+      <h4>${esc(m.name)}</h4><p>${esc(m.description||'Fresh from the kitchen.')} · ⏱ ${m.prepMins||10} min</p>
+      <div class="dish-foot"><span class="price">${money(m.price)}</span>
+        <div class="qty" aria-label="Quantity for ${esc(m.name)}">
+          <button onclick="changeQty('${m.id}',-1)" ${m.available?'':'disabled'} aria-label="Remove one">−</button>
+          <b>${cart[m.id]||0}</b>
+          <button onclick="changeQty('${m.id}',1)" ${m.available?'':'disabled'} aria-label="Add one">+</button>
+        </div></div>
+    </article>`).join('')
+    :`<div class="empty">🍽️<br><b>${lang==='ta'?'Item kedakala':'No dishes found'}</b><br>${lang==='ta'?'Vera search / category try pannunga.':'Try another search or category.'}</div>`;
+  const n=cartCount();
+  $('cartSummary').textContent=n+(n===1?' item':' items')+' · '+money(cartTotal());
+  $('cartBar').classList.toggle('show',n>0&&!$('viewCustomer').classList.contains('hidden'));
 }
-function changeQty(id,d){cart[id]=Math.max(0,Math.min(20,(cart[id]||0)+d));renderMenu()}
+function changeQty(id,d){cart[id]=Math.max(0,Math.min(20,(cart[id]||0)+d));if(!cart[id])delete cart[id];renderMenu()}
 async function takeToken(){
+  const btn=$('takeTokenBtn');btn.disabled=true;
   try{
     const items=Object.entries(cart).filter(([,q])=>q>0).map(([id,qty])=>({id,qty}));
     const data=await api('/api/tokens',{method:'POST',body:JSON.stringify({
       name:$('custName').value,mobile:$('custMobile').value,party:Number($('custParty').value),items})});
-    myId=data.token.id;mySecret=data.secret;
+    myId=data.token.id;mySecret=data.secret;myToken=data.token;prevStatus=data.token.status;
     localStorage.setItem('wl_token_id',myId);localStorage.setItem('wl_token_secret',mySecret);
-    cart={};toast('Token '+myId+' ready!');loadState();loadMyToken();
+    cart={};state=data.state||state;
+    toast(lang==='ta'?'Token '+myId+' ready! 🎉':'Token '+myId+' ready! 🎉');
+    renderAll();renderMyToken();
+    $('myTokenCard').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){toast(e.message)}
+  finally{btn.disabled=!!(state&&state.bookingPaused)}
 }
 async function loadMyToken(){
   if(!myId||!mySecret){$('myTokenCard').classList.add('hidden');return}
   try{
     const data=await api('/api/tokens/'+myId,{headers:{'x-token-secret':mySecret}});
-    myToken=data.token;renderMyToken();
-  }catch(e){ /* token may belong to a reset day */ }
+    if(prevStatus==='waiting'&&data.token.status==='called') notifyCalled(data.token);
+    prevStatus=data.token.status;myToken=data.token;
+    if(data.state){state=data.state;renderAll()}
+    renderMyToken();
+  }catch(e){/* token may belong to a reset day; keep card hidden until fresh token */}
+}
+function notifyCalled(t){
+  toast('🔔 '+(lang==='ta'?'Unga token call pannitaanga! 5 minutes-kulla vaanga.':'Your token is called! Reach within 5 minutes.'));
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  if('Notification' in window&&Notification.permission==='granted'){
+    try{new Notification('WaitLess — Token '+t.id+' called!',{body:'Reach the hotel within 5 minutes to keep your table.'})}catch(e){}
+  }
+}
+async function enableAlerts(){
+  if(!('Notification' in window)){toast('Browser notifications are not supported here. Keep this page open.');return}
+  const p=await Notification.requestPermission();
+  toast(p==='granted'?'🔔 Alerts on — we will notify you when called.':'Alerts not enabled. Keep this page open for your call.');
+  renderMyToken();
+}
+async function shareToken(){
+  if(!myToken)return;
+  const text='WaitLess token #'+myToken.id+' at '+(state?state.hotel.name:'hotel')+' — status: '+myToken.status+(myToken.partiesAhead?' · '+myToken.partiesAhead+' parties ahead':'');
+  try{
+    if(navigator.share){await navigator.share({title:'WaitLess token',text,url:location.href});return}
+    await navigator.clipboard.writeText(text+' '+location.href);toast('📋 Token status copied.');
+  }catch(e){/* user cancelled share */}
+}
+function timelineHtml(t){
+  const stages=['Booked','Waiting','Called','Seated'];
+  const idx=t.status==='seated'?3:t.status==='called'?2:t.status==='waiting'?1:0;
+  return '<div class="timeline">'+stages.map((s,i)=>
+    `<div class="step ${i<idx||t.status==='seated'?'done':i===idx?'now':''}"><i>${i<idx||t.status==='seated'?'✓':i+1}</i>${s}</div>`).join('')+'</div>';
 }
 function holdHtml(t){
-  if(t.status==='waiting') return `<div class="hold">⏸ 5-minute hold: not started yet.<br><span class="muted">It starts only when token ${t.id} is called. ${t.partiesAhead} part${t.partiesAhead===1?'y':'ies'} ahead.</span></div>`;
+  if(t.status==='waiting')return `<div class="hold">⏸ ${lang==='ta'?'5-minute hold: innum start aagala.':'5-minute hold: not started yet.'}<br><span class="muted">${lang==='ta'?'Token call panna mattum start aagum.':'It starts only when token '+t.id+' is called.'} ${t.partiesAhead} part${t.partiesAhead===1?'y':'ies'} ahead.</span></div>`;
   if(t.status==='called'){
     const left=Math.max(0,Math.ceil((t.holdExpiresAt-Date.now())/1000));
-    const mm=Math.floor(left/60),ss=String(left%60).padStart(2,'0');
-    return `<div class="hold called">🔔 Your token is called! Reach within ${mm}:${ss}<br><span class="muted">No check-in in time = token auto-cancels.</span></div>`;
+    return `<div class="hold called">🔔 ${lang==='ta'?'Unga token call pannitaanga!':'Your token is called!'}<div class="countdown">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div><span class="muted">${lang==='ta'?'Indha time-kulla check-in pannala-na token auto-cancel.':'Check in before the timer ends or the token auto-cancels.'}</span></div>`;
   }
-  if(t.status==='seated') return `<div class="hold ok">🎉 Seated. Enjoy your lunch!</div>`;
-  if(t.status==='cancelled') return `<div class="hold called">❌ Token cancelled${t.cancelReason==='no-show-hold-expired'?' — 5-minute hold expired':''}. You can take a fresh token.</div>`;
+  if(t.status==='seated')return `<div class="hold ok">🎉 ${lang==='ta'?'Table kedachiduchu. Nalla saapdunga!':'Seated. Enjoy your lunch!'}</div>`;
+  if(t.status==='cancelled')return `<div class="hold called">❌ Token cancelled${t.cancelReason==='no-show-hold-expired'?' — 5-minute hold expired':''}. ${lang==='ta'?'Pudhu token edukalam.':'You can take a fresh token.'}</div>`;
   return '';
 }
 function renderMyToken(){
   const t=myToken;if(!t)return;
-  $('myTokenCard').classList.remove('hidden');
-  $('myTokenCard').innerHTML=`
-    <p class="muted" style="text-align:center;margin:0">YOUR TOKEN · ${esc(t.name)} · ${t.party} people</p>
-    <div class="token-big">${t.id}</div>
+  const card=$('myTokenCard');card.classList.remove('hidden');
+  const travel=Math.max(0,Number($('travelMins').value)||0);
+  const leaveIn=Math.max(0,(t.etaMins||0)-travel);
+  card.innerHTML=`
+    <div class="token-top"><div><div class="eyebrow" style="color:#8a6d00">${lang==='ta'?'Unga token':'Your token'} · ${esc(t.name)} · ${t.party} ${lang==='ta'?'peru':'people'}</div>
+    <div class="token-big">#${t.id}</div></div>
+    <span class="status-chip ${t.status}">${t.status==='called'?'🔔 Called':t.status==='waiting'?'⏳ Waiting':t.status==='seated'?'🎉 Seated':'❌ Cancelled'}${t.checkedIn&&t.status==='waiting'?' · checked in':''}</span></div>
+    ${timelineHtml(t)}
+    <div class="token-meta">
+      <div><b>${t.status==='waiting'?t.position:'—'}</b><span>Queue position</span></div>
+      <div><b>${t.partiesAhead}</b><span>Parties ahead</span></div>
+      <div><b>${t.status==='waiting'?'≈'+t.etaMins+'m':'—'}</b><span>ETA to call</span></div>
+    </div>
     ${holdHtml(t)}
-    ${t.items.length?`<p><b>Pre-booked:</b> ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}<br><b>Total ₹${t.total}</b> · Pay at hotel</p>`:''}
-    ${t.checkedIn&&t.status==='waiting'?'<p class="muted">✅ Checked in early — when called, you go straight to the table, no countdown.</p>':''}
-    <div class="row" style="margin-top:12px">
-      ${(t.status==='waiting'||t.status==='called')?`<button class="small" onclick="checkin()">I'm here — check in</button>
-      <button class="small danger" onclick="cancelMine()">Cancel token</button>`:''}
-      ${(t.status==='seated'||t.status==='cancelled')?`<button class="small" onclick="clearMine()">Take new token</button>`:''}
+    ${t.status==='waiting'?`<p class="muted">🧭 ${leaveIn>0?(lang==='ta'?'≈ '+leaveIn+' min-la kelambunga':'Leave in ≈ '+leaveIn+' min'):(lang==='ta'?'Ippove kelambunga':'Leave now')} · travel ${travel}m</p>`:''}
+    ${t.items.length?`<p><b>🍽️ Pre-booked:</b> ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}<br><b>Total ${money(t.total)}</b> · pay at hotel</p>`:''}
+    ${t.checkedIn&&t.status==='waiting'?'<p class="muted">✅ Early check-in done — when called, you go straight to the table. No countdown.</p>':''}
+    <div class="row" style="margin-top:14px">
+      ${(t.status==='waiting'||t.status==='called')?`<button class="btn gold" onclick="checkin()">📍 ${lang==='ta'?'Naan vandhuten — check in':"I'm here — check in"}</button>
+      <button class="btn danger" onclick="cancelMine()">Cancel token</button>`:''}
+      ${(t.status==='seated'||t.status==='cancelled')?`<button class="btn gold" onclick="clearMine()">${lang==='ta'?'Pudhu token edu':'Take new token'}</button>`:''}
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small ghost" onclick="enableAlerts()">🔔 ${'Notification' in window&&Notification.permission==='granted'?'Alerts on':'Notify me when called'}</button>
+      <button class="btn small ghost" onclick="shareToken()">↗ Share / copy status</button>
     </div>`;
 }
-async function checkin(){try{const d=await api('/api/tokens/'+myId+'/checkin',{method:'POST',headers:{'x-token-secret':mySecret},body:'{}'});myToken=d.token;renderMyToken();toast('Checked in ✅')}catch(e){toast(e.message);loadMyToken()}}
-async function cancelMine(){try{const d=await api('/api/tokens/'+myId+'/cancel',{method:'POST',headers:{'x-token-secret':mySecret},body:'{}'});myToken=d.token;renderMyToken()}catch(e){toast(e.message)}}
-function clearMine(){myId=mySecret=myToken=null;localStorage.removeItem('wl_token_id');localStorage.removeItem('wl_token_secret');$('myTokenCard').classList.add('hidden')}
+async function checkin(){try{const d=await api('/api/tokens/'+myId+'/checkin',{method:'POST',headers:{'x-token-secret':mySecret},body:'{}'});myToken=d.token;prevStatus=d.token.status;renderMyToken();toast('Checked in ✅');loadState()}catch(e){toast(e.message);loadMyToken()}}
+async function cancelMine(){if(!confirm(lang==='ta'?'Token cancel pannava?':'Cancel this token?'))return;try{const d=await api('/api/tokens/'+myId+'/cancel',{method:'POST',headers:{'x-token-secret':mySecret},body:'{}'});myToken=d.token;prevStatus=d.token.status;renderMyToken();loadState()}catch(e){toast(e.message)}}
+function clearMine(){myId=mySecret=myToken=prevStatus=null;localStorage.removeItem('wl_token_id');localStorage.removeItem('wl_token_secret');$('myTokenCard').classList.add('hidden');$('bookCard').scrollIntoView({behavior:'smooth'})}
 
-// Staff
+/* --------------------------------------------------------------- staff */
 async function staffLogin(){
   staffPin=$('staffPin').value;
   try{await api('/api/staff/login',{method:'POST',headers:{'x-staff-pin':staffPin},body:'{}'});
-    sessionStorage.setItem('wl_staff_pin',staffPin);loadStaff();
+    sessionStorage.setItem('wl_staff_pin',staffPin);toast('Staff console open ✅');loadStaff();
   }catch(e){toast(e.message)}
 }
-function staffLogout(){staffPin='';sessionStorage.removeItem('wl_staff_pin');$('staffPanel').classList.add('hidden');$('staffLogin').classList.remove('hidden')}
+function staffLogout(){staffPin='';staffState=null;sessionStorage.removeItem('wl_staff_pin');$('staffPanel').classList.add('hidden');$('staffLogin').classList.remove('hidden')}
 async function staffApi(path,opts={}){return api(path,{...opts,headers:{'x-staff-pin':staffPin,...(opts.headers||{})}})}
+function elapsed(ms){const m=Math.max(0,Math.floor((Date.now()-ms)/60000));return m<1?'just now':m+'m ago'}
+function setIfNotFocused(id,value){const el=$(id);if(document.activeElement!==el)el.value=value??''}
 async function loadStaff(){
   try{
-    const s=await staffApi('/api/staff/state');
+    const s=await staffApi('/api/staff/state');staffState=s;state=s;
     $('staffLogin').classList.add('hidden');$('staffPanel').classList.remove('hidden');
+    renderHero();renderFit();renderMenu();
     const c=s.counts;
-    $('counts').innerHTML=[['Issued',c.issued],['Waiting',c.waiting],['Seated',c.seated],['No-shows',c.noShows],['Cancelled',c.cancelled],['Pre-book ₹',c.preBookedValue]]
-      .map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('');
-    $('pauseBtn').textContent=s.bookingPaused?'Resume booking':'Pause booking';
-    $('setHotelName').value=s.hotel.name;$('setArea').value=s.hotel.area;$('setAvg').value=s.hotel.avgTableMins;
-    const active=s.tokens.filter(t=>t.status==='waiting'||t.status==='called');
-    $('queueList').innerHTML=active.length?active.map(t=>`
-      <div class="qrow"><div class="grow"><b>Token ${t.id}</b> · ${esc(t.name)} · ${t.party} people
-      <span class="tag">${t.status}${t.checkedIn?' · checked in':''}</span><br>
-      <span class="muted">${esc(t.mobile||'')} ${t.items.length?'· '+t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')+' · ₹'+t.total:''}
-      ${t.status==='waiting'?'· ⏸ hold not started':''}
-      ${t.status==='called'?'· ⏳ hold ends '+new Date(t.holdExpiresAt).toLocaleTimeString():''}</span></div>
-      <button class="small" onclick="staffAction(${t.id},'seated')">Seated</button>
-      <button class="small danger" onclick="staffAction(${t.id},'noshow')">No-show</button></div>`).join('')
-      :'<p class="muted">No active tokens.</p>';
+    $('kpis').innerHTML=[
+      ['Issued today',c.issued,'hero-kpi'],['Waiting now',c.waiting,''],['Called',c.called,''],['Seated',c.seated,''],
+      ['Pre-booked',money(c.preBookedValue),'hero-kpi'],['No-shows',c.noShows,''],
+      ['Avg wait',c.avgWaitMins===null?'—':c.avgWaitMins+'m',''],['Completion',c.completionRate===null?'—':c.completionRate+'%',''],
+      ['Guests seated',c.guestsSeated,''],['Online tokens',c.online,''],['Walk-ins',c.walkIns,''],['Kitchen items',s.kitchenItemsPending,'']
+    ].map(([k,v,cls])=>`<div class="kpi ${cls}"><b>${v}</b><span>${k}</span></div>`).join('');
+    $('pauseBtn').textContent=s.bookingPaused?'▶ Resume booking':'⏸ Pause booking';
+    setIfNotFocused('setHotelName',s.hotel.name);setIfNotFocused('setArea',s.hotel.area);
+    setIfNotFocused('setTagline',s.hotel.tagline);setIfNotFocused('setAvg',s.hotel.avgTableMins);
+    setIfNotFocused('setEating',s.hotel.eatingMins);setIfNotFocused('setTables',s.hotel.tables);
+    const activeTokens=s.tokens.filter(t=>t.status==='waiting'||t.status==='called');
+    $('queueList').innerHTML=activeTokens.length?activeTokens.map(t=>{
+      const left=t.status==='called'?Math.max(0,Math.ceil((t.holdExpiresAt-Date.now())/1000)):null;
+      return `<div class="queue-card ${t.status}">
+      <div class="head"><b style="font-size:19px">#${t.id} · ${esc(t.name)}</b>
+      <span><span class="tag ${t.status}">${t.status==='called'?'🔔 CALLED':'⏳ WAITING'}</span>
+      ${t.checkedIn?'<span class="tag in">📍 checked in</span>':''}
+      <span class="tag">${t.source==='walk-in'?'walk-in':'online'}</span></span></div>
+      <p class="muted" style="margin:8px 0">${t.party} people · ${esc(t.mobile||'no mobile')} · booked ${elapsed(t.createdAt)}
+      ${t.status==='waiting'?'· position '+t.position+' · ETA ≈'+t.etaMins+'m · ⏸ hold not started':''}
+      ${t.status==='called'?'· ⏳ hold left <b>'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'</b>':''}
+      ${t.items.length?'<br>🍽️ '+t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')+' · <b>'+money(t.total)+'</b> pay at hotel':''}</p>
+      <div class="row"><button class="btn small" onclick="staffAction(${t.id},'seated')">✓ Seated</button>
+      <button class="btn small danger" onclick="staffAction(${t.id},'noshow')">No-show</button>
+      <button class="btn small ghost" onclick="staffAction(${t.id},'cancel')">Cancel</button></div></div>`}).join('')
+      :'<div class="empty">🎉<br><b>Queue clear</b><br>No active tokens right now.</div>';
+    $('kitchenList').innerHTML=s.kitchen.length?s.kitchen.map(i=>`
+      <div class="kitchen-row"><div class="grow"><b>${esc(i.name)}</b><br><span class="muted">${i.tokens} token${i.tokens===1?'':'s'} · ${money(i.value)}</span></div>
+      <b style="font-size:24px">×${i.qty}</b></div>`).join('')
+      :'<p class="muted">No pre-booked items in the active queue.</p>';
     $('staffMenu').innerHTML=s.menu.map(m=>`
-      <div class="menu-row"><div class="grow"><b>${esc(m.name)}</b> <span class="muted">₹${m.price}</span>
-      ${m.available?'':' <span class="sold">Sold out</span>'}</div>
-      <button class="small" onclick="toggleMenu('${m.id}')">${m.available?'Mark sold out':'Make available'}</button></div>`).join('');
+      <div class="staff-menu-row"><div class="grow"><b>${esc(m.name)}</b> <span class="muted">${money(m.price)} · ${esc(m.category||'Menu')} · ${m.type}</span>
+      ${m.popular?' <span class="badge pop">⭐</span>':''}${m.available?'':' <span class="badge sold">Sold out</span>'}</div>
+      <button class="btn small ${m.available?'ghost':''}" onclick="toggleMenu('${m.id}')">${m.available?'Mark sold out':'Make available'}</button></div>`).join('');
   }catch(e){toast(e.message)}
 }
 async function nextTable(){try{const d=await staffApi('/api/staff/next',{method:'POST',body:'{}'});
-  toast(d.token.status==='seated'?'Token '+d.token.id+' seated (early check-in)':'Token '+d.token.id+' called — 5-minute hold started');loadStaff();loadState()}catch(e){toast(e.message)}}
-async function staffAction(id,action){try{await staffApi('/api/staff/tokens/'+id+'/'+action,{method:'POST',body:'{}'});loadStaff();loadState()}catch(e){toast(e.message)}}
-async function addWalkin(){try{await staffApi('/api/staff/walkin',{method:'POST',body:JSON.stringify({name:$('walkName').value,party:Number($('walkParty').value)})});$('walkName').value='';loadStaff();loadState()}catch(e){toast(e.message)}}
-async function togglePause(){try{const s=await staffApi('/api/staff/state');await staffApi('/api/staff/pause',{method:'POST',body:JSON.stringify({paused:!s.bookingPaused})});loadStaff();loadState()}catch(e){toast(e.message)}}
-async function resetDay(){if(!confirm('Reset today? All tokens will be cleared.'))return;try{await staffApi('/api/staff/reset-day',{method:'POST',body:'{}'});loadStaff();loadState()}catch(e){toast(e.message)}}
-async function toggleMenu(id){try{await staffApi('/api/staff/menu/'+id+'/toggle',{method:'POST',body:'{}'});loadStaff();loadState()}catch(e){toast(e.message)}}
-async function addMenuItem(){try{await staffApi('/api/staff/menu',{method:'POST',body:JSON.stringify({name:$('newItemName').value,price:Number($('newItemPrice').value)})});$('newItemName').value='';$('newItemPrice').value='';loadStaff();loadState()}catch(e){toast(e.message)}}
-async function saveSettings(){try{await staffApi('/api/staff/settings',{method:'PUT',body:JSON.stringify({hotelName:$('setHotelName').value,area:$('setArea').value,avgTableMins:Number($('setAvg').value)})});toast('Settings saved');loadState()}catch(e){toast(e.message)}}
+  toast(d.token.status==='seated'?'🎉 Token '+d.token.id+' seated (early check-in, no countdown)':'🔔 Token '+d.token.id+' called — 5-minute hold started');
+  loadStaff();loadMyToken()}catch(e){toast(e.message)}}
+async function staffAction(id,action){try{await staffApi('/api/staff/tokens/'+id+'/'+action,{method:'POST',body:'{}'});loadStaff();loadMyToken()}catch(e){toast(e.message)}}
+async function addWalkin(){try{const d=await staffApi('/api/staff/walkin',{method:'POST',body:JSON.stringify({name:$('walkName').value,party:Number($('walkParty').value),mobile:$('walkMobile').value})});
+  toast('Walk-in token #'+d.token.id+' added');$('walkName').value='';$('walkMobile').value='';loadStaff()}catch(e){toast(e.message)}}
+async function togglePause(){try{const paused=!(staffState&&staffState.bookingPaused);await staffApi('/api/staff/pause',{method:'POST',body:JSON.stringify({paused})});
+  toast(paused?'⏸ Token booking paused':'▶ Token booking resumed');loadStaff()}catch(e){toast(e.message)}}
+async function resetDay(){if(!confirm('Reset today? Download the CSV report first if you need today’s numbers. All tokens will be cleared.'))return;
+  try{await staffApi('/api/staff/reset-day',{method:'POST',body:'{}'});toast('Day reset ✅');loadStaff()}catch(e){toast(e.message)}}
+async function toggleMenu(id){try{await staffApi('/api/staff/menu/'+id+'/toggle',{method:'POST',body:'{}'});loadStaff()}catch(e){toast(e.message)}}
+async function addMenuItem(){try{await staffApi('/api/staff/menu',{method:'POST',body:JSON.stringify({
+  name:$('newItemName').value,price:Number($('newItemPrice').value),category:$('newItemCategory').value||'Menu',
+  type:$('newItemType').value,popular:!!$('newItemPopular').value})});
+  $('newItemName').value='';$('newItemPrice').value='';toast('Menu item added ✅');loadStaff()}catch(e){toast(e.message)}}
+async function saveSettings(){try{await staffApi('/api/staff/settings',{method:'PUT',body:JSON.stringify({
+  hotelName:$('setHotelName').value,area:$('setArea').value,tagline:$('setTagline').value,
+  avgTableMins:Number($('setAvg').value),eatingMins:Number($('setEating').value),tables:Number($('setTables').value)})});
+  toast('Settings saved ✅');loadStaff()}catch(e){toast(e.message)}}
+async function downloadReport(){
+  try{
+    const r=await fetch('/api/staff/report.csv',{headers:{'x-staff-pin':staffPin}});
+    if(!r.ok)throw new Error('Report download failed');
+    const blob=await r.blob();const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='waitless-daily-report.csv';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('⬇ Daily report downloaded');
+  }catch(e){toast(e.message)}
+}
 
+/* ---------------------------------------------------------------- boot */
+applyLang();
 loadState();loadMyToken();
 setInterval(()=>{loadState();loadMyToken();if(staffPin&&!$('viewStaff').classList.contains('hidden'))loadStaff()},3000);
 setInterval(()=>{if(myToken&&myToken.status==='called')renderMyToken()},1000);
