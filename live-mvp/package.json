@@ -1,0 +1,1 @@
+{"description":"WaitLess live lunch queue for one hotel. Dependency-free Node.js.","engines":{"node":">=18"},"main":"server.js","name":"waitless-live-one-hotel-mvp","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
