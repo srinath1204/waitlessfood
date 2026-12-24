@@ -1,144 +1,92 @@
-# WaitLess — Live One-Hotel MVP · Premium Edition v2
+# TokenTable by WaitLess — v3.0.0
 
-A premium live lunch-queue system for **one hotel**: customers check the live
-crowd, see if lunch fits their break, take a token, pre-book food (pay at
-hotel), get alerted when called, and staff run the queue with **Next Table**.
+**Skip the queue. Save your lunch.**
 
-**5-minute rule (core product rule):** the hold/countdown starts **only when
-that customer's token is called**. Example: token 9 completes → token 10 is
-called → then token 10 gets 5 minutes. While waiting behind others there is
-**no countdown and no auto-cancel**. If a called customer does not check in
-within 5 minutes, the token auto-cancels. Early check-ins are seated directly
-when called, with no countdown.
+TokenTable is a premium multi-hotel lunch-queue app: customers log in, compare hotels by live queue and lunch timings, take a token, optionally pre-book food, and check in at the restaurant. Hotel staff use the same app with a PIN to call tokens, update crowd status, manage the menu and see daily reports.
 
-Dependency-free Node.js — **built-in modules only, no `npm install` needed.**
+Brand icon: a rounded lunch token/ticket with a bold **T**, gold clock arc and fork/plate cue on an emerald-to-teal gradient with gold accents. The same mark is the web favicon/logo and the Android adaptive icon/splash.
 
-## What's new in Premium v2
+## How it works
 
-### Customer experience
-- Premium deep-green / gold restaurant look, elegant serif + Inter typography,
-  live hero dashboard: crowd meter, now calling, parties waiting, estimated
-  wait, tables/hour turnover.
-- **Lunch-break fit checker** — 45 / 60 / 75 minutes + travel time; shows
-  whether travel + wait + eating fits, spare minutes, and leave-now guidance.
-- **Menu with search + category tabs**, veg/non-veg badges, ⭐ bestseller
-  badges, descriptions, prep time, sold-out styling, quantity steppers and a
-  sticky pre-book cart bar with item count + total.
-- **Token card** with big token number, Booked → Waiting → Called → Seated
-  progress timeline, queue position, parties ahead, ETA, leave guidance,
-  check-in/cancel, **browser notification + vibration when called**
-  (permission-based, graceful if denied), and share/copy token status.
-- **English / Tanglish toggle**, mobile-first layout, accessible focus states,
-  reduced-motion support, loading/empty/error states.
+### Customer
+1. **Register / log in** with name, mobile number and password.
+2. **Check hotels** — live waiting parties, now-calling token, estimated wait, crowd level (less / moderate / busy / full), area, cuisine, rating, distance and lunch timings. Search, filter and sort by less crowd, fastest wait, rating or distance.
+3. **Select a hotel** — crowd dashboard, lunch-break fit checker (45/60/75 minutes), menu with categories, veg/non-veg and bestseller badges, sold-out items and a pre-book cart.
+4. **Generate a token**
+   - **Token only — free, no payment.** When staff call your token, you get a **10-minute hold** to reach and check in. If 10 minutes pass, the token is cancelled as no-show and staff call the next token.
+   - **Pre-book food — payment required.** Pay in the payment sheet, then when your token is called you get a **30-minute priority hold**. During those 30 minutes staff may call and serve next tokens; your paid token **stays valid**. Check in within 30 minutes and staff seat you on priority. If 30 minutes pass without check-in, the token is cancelled as no-show.
+   - The hold countdown starts **only when your token is called** — never while waiting behind others. Early check-in means no countdown; you are seated when your turn comes.
+5. **My Token** shows token number, queue position, parties ahead, ETA, hold countdown when called, check-in and cancel.
 
-### Staff console (PIN-protected)
-- KPI dashboard: issued, waiting, called, seated, pre-booked ₹, no-shows,
-  average wait, completion rate, guests seated, online vs walk-in, kitchen load.
-- Live queue board with status colours, elapsed time, position/ETA, hold
-  countdown for the called token, seated/no-show/cancel actions.
-- **Kitchen pre-book summary** grouped by item (quantity, tokens, value).
-- Walk-in tokens (with optional mobile), pause/resume booking, menu manager
-  (sold-out toggles, add item with category/type/bestseller), hotel settings
-  (name, area, tagline, mins/table, eating mins, tables), reset day.
-- **Daily report CSV export** (tokens + summary) for owner reporting.
+One active token per customer across all hotels.
 
-### Backend / code quality
-- Structured, commented server; input validation/sanitisation; 64 KB JSON body
-  limit; security headers + CSP; timing-safe PIN/secret comparison; basic rate
-  limiting on token creation and wrong staff-PIN attempts.
-- `GET /health` endpoint (version, uptime) for hosting health checks.
-- Richer seeded menu (10 items, 5 categories) and backward-compatible
-  migration: old `data.json` files gain new fields automatically.
-- Atomic JSON persistence retained; graceful JSON errors.
+### Hotel staff (same app)
+Select your hotel, enter the staff PIN, then:
+- **Next Table** — seats priority-checked-in customers first, then checked-in customers, then calls the front waiting token (10-minute hold, or 30-minute priority hold for paid pre-bookings).
+- Queue board with status colours, hold countdowns, paid-priority badges; seated / no-show / cancel.
+- Walk-in tokens, pause/resume booking, crowd override (Auto / Less / Moderate / Busy / Full), menu sold-out toggles and add-item, hotel timings/settings, kitchen summary, KPI dashboard, daily CSV report, reset day.
 
-## Files
+### Pilot staff PINs
+Change before a real pilot (environment variables below):
 
-- `server.js` — dependency-free Node.js server + API
-- `public/index.html` — premium customer + staff web app
-- `package.json` — start/check scripts
-- `data.json` — created automatically on first run (queue/menu/settings)
-- `.env.example` — environment variable examples
+| Hotel | Area | Pilot PIN |
+|---|---|---|
+| Sai Veg Mess | T. Nagar | `101010` |
+| Annachi Biryani House | Anna Nagar | `202020` |
+| Marina Meals | Mylapore | `303030` |
+| Kora Food Street | Velachery | `404040` |
 
-## Run on Windows
+`STAFF_PIN` is the **master PIN** valid for every hotel. Per-hotel overrides: `STAFF_PIN_SAI_VEG_MESS`, `STAFF_PIN_ANNACHI_BIRYANI`, `STAFF_PIN_MARINA_MEALS`, `STAFF_PIN_KORA_FOOD_STREET`. If `STAFF_PIN` is not set, master login is disabled (no built-in master default).
+
+## Payment — test mode (important)
+
+Pre-book payment is a **test payment flow**: Test UPI / Test Card, **no real money moves**, **no card/UPI details collected or stored**. It makes the paid 30-minute priority-hold logic fully testable.
+
+For live money, connect a real gateway (e.g. Razorpay/UPI PSP): create orders server-side, verify signature/webhook before marking `paid`, store only gateway IDs, define no-show refund rules. Gateway keys live in environment variables, never in code or APK.
+
+## Why Node.js (not Python)?
+
+- The queue is **real-time and I/O-bound** (many phones polling status); Node's event loop handles many concurrent lightweight requests on a tiny free instance.
+- **One language end to end** — same JavaScript skills for server and web app, important for a solo builder with limited hours.
+- **Already deployed** on Render from this repo, zero build step, zero dependencies (`node server.js`); updates ship via GitHub push.
+- Python (FastAPI/Flask) would work, but adds a second language, dependency management and migration for no gain at this scale.
+
+Android is a premium WebView shell around the live site, so web updates reach Android without a new APK each time.
+
+## Run locally (Windows)
 
 1. Install Node.js LTS from https://nodejs.org (one time).
-2. Extract the ZIP, e.g. to `C:\waitless-live-mvp-code`.
-3. Open the folder, click the address bar, type `cmd`, press Enter.
-4. Set your staff PIN and start:
+2. Extract ZIP, open folder, click address bar, type `cmd`, Enter.
+3. `set STAFF_PIN=your-own-master-pin` then `node server.js`
+4. Open http://localhost:3000 — register, or use **Hotel staff? Login with PIN**.
 
-   ```bat
-   set STAFF_PIN=your-own-pin
-   node server.js
-   ```
-
-5. Open http://localhost:3000 — customer view first; **Hotel Staff** tab asks
-   for the PIN. Health check: http://localhost:3000/health
-
-> Without `STAFF_PIN`, the local demo PIN is `123456` and the server prints a
-> warning. **Always set your own STAFF_PIN before a real pilot.** Never share
-> the staff PIN with customers or commit it to GitHub.
+No `npm install` needed (built-in Node modules only).
 
 ## Environment variables
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PORT` | `3000` | Port the server listens on (hosts like Render set this) |
+| `PORT` | `3000` | Listen port (Render sets this) |
 | `HOST` | `0.0.0.0` | Bind address |
-| `STAFF_PIN` | `123456` (demo only) | PIN for the staff console |
-| `DATA_FILE` | `./data.json` | Queue/menu/settings JSON location |
+| `STAFF_PIN` | unset = master disabled | Master staff PIN, all hotels |
+| `STAFF_PIN_SAI_VEG_MESS` | `101010` | Sai Veg Mess PIN |
+| `STAFF_PIN_ANNACHI_BIRYANI` | `202020` | Annachi Biryani PIN |
+| `STAFF_PIN_MARINA_MEALS` | `303030` | Marina Meals PIN |
+| `STAFF_PIN_KORA_FOOD_STREET` | `404040` | Kora Food Street PIN |
+| `DATA_FILE` | `./data.json` | Customers/hotels/tokens JSON |
+| `NODE_ENV` | — | Set `production` when deployed |
 
-PowerShell: `$env:STAFF_PIN="your-own-pin"; node server.js`
+## Deploy (Render + GitHub)
 
-## Pilot test steps (5 minutes)
+- Folder `live-mvp/` · Root directory `live-mvp` · Build `npm install` · Start `node server.js`
+- Live: https://waitless-live-mvp.onrender.com/ · `/health` reports version `3.0.0`
+- GitHub Pages cannot run `server.js`. Free tier sleeps after ~15 min idle (first open up to a minute) and local `data.json` can reset on spin-down/redeploy; use persistent disk/database + strong PINs for a real pilot.
+- v2 `data.json` auto-migrates: v2 hotel/menu become Sai Veg Mess, token numbers preserved.
 
-1. Start the server, open the page. Check hero crowd meter + fit checker
-   (try 45/60/75 and travel time).
-2. Search/filter the menu, add items — sticky cart bar shows count + total.
-3. Take a token with name + mobile. Token card: big number, timeline,
-   **“5-minute hold: not started yet.”** Tap **Notify me when called**.
-4. Second token, different mobile (incognito). Same mobile again → rejected
-   (one active token per mobile).
-5. Staff tab → PIN → KPIs + kitchen summary → **Next Table**. First token is
-   called, countdown starts, browser notification fires. Second token still
-   shows hold not started.
-6. Early check-in on token 2; seat token 1; **Next Table** again — token 2 is
-   seated directly, no countdown.
-7. Test sold-out toggle, pause/resume, walk-in, settings, **Daily report CSV**,
-   and Reset day. Let a called token expire to see auto-cancel.
+## Security
 
-## Deploying (Render / GitHub)
+Scrypt+salt password hashes; random session tokens stored SHA-256-hashed with expiry (customer 7 days, staff 12 hours bound to one hotel); rate limits; timing-safe compares; security headers/CSP; 64 KB body limit; validation; server-side totals; one active token per customer; no card details or secrets in web app/APK.
 
-- Code lives in GitHub repo `srinath1204/waitlessfood`, folder `live-mvp/`.
-  Upload `server.js`, `public/index.html`, `README.md`, `package.json`,
-  `.env.example`, `.gitignore` there (keep the same paths).
-- Render free web service: root directory `live-mvp`, build `npm install`
-  (no dependencies), start `node server.js`, env `STAFF_PIN` set in Render.
-  Current live site: https://waitless-live-mvp.onrender.com/
-- **GitHub Pages alone cannot run `server.js`** — Pages is static only.
-- Free Render services sleep after ~15 minutes idle (first load can take
-  ~50s) and the local `data.json` can reset on spin-down/redeploy. Fine for a
-  pilot demo; use persistent disk/a database before real daily operations.
-- Put the public link as a QR at the counter/tables. Staff keep the staff
-  console open on a counter phone.
+## Limitations
 
-## How data works
-
-- State (hotel, menu, tokens, counts) saves to `data.json` after every change
-  (atomic write), so a server restart keeps the queue where the disk persists.
-- Customer and staff pages poll every 3 seconds — same live queue everywhere.
-- Each token has a private secret in the customer's browser; only that browser
-  can check in/cancel it. One active token per mobile number.
-- Back up `data.json` / download the CSV before Reset day.
-
-## Limitations (honest list)
-
-- One hotel only — no multi-hotel/Zomato-style listing yet.
-- Pay at hotel only — no online payment, UPI advance, refunds, or invoices.
-- No OTP — mobile is typed, not verified. One-token-per-mobile + rate limits
-  reduce fake tokens but do not fully prevent them.
-- No WhatsApp/SMS alerts — browser notifications work only if the customer
-  grants permission and keeps the browser able to notify; staff can also call
-  out token numbers during the pilot.
-- JSON storage suits a single-hotel pilot, not high traffic or multiple
-  server instances. Move to a real database before scaling to many hotels.
-- Staff PIN is one shared PIN; use HTTPS hosting and a strong PIN online.
+Test payment only (no real collection/refunds); mobile not OTP-verified; no WhatsApp/SMS/push (browser notification/vibration while open); JSON storage is pilot-scale (move to Postgres/Supabase before many hotels); seed ratings/distances/menus are placeholders; APK is debug-signed sideload, not Play Store.
