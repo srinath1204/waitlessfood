@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaitLess — Live Lunch Queue</title>
+<style>
+  :root{--bg:#fff8ec;--card:#fff;--ink:#221a12;--muted:#7a6a58;--brand:#e8590c;--green:#2b8a3e;--yellow:#e67700;--red:#c92a2a;--line:#f0e2cc}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:18px 16px} header h1{margin:0;font-size:26px} header p{margin:4px 0 0;opacity:.92}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;padding:12px;border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:700;cursor:pointer}
+  .tabs button.on{background:var(--ink);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .crowd{font-size:18px;font-weight:800}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+  .green{background:var(--green)}.yellow{background:var(--yellow)}.red{background:var(--red)}
+  label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:var(--muted)}
+  input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+  button.primary{width:100%;padding:14px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:14px}
+  button.small{padding:8px 12px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:700;cursor:pointer}
+  button.danger{color:var(--red)} button:disabled{opacity:.45;cursor:not-allowed}
+  .menu-row,.qrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .menu-row:last-child,.qrow:last-child{border-bottom:0}
+  .grow{flex:1}.muted{color:var(--muted);font-size:13px}.sold{color:var(--red);font-weight:800}
+  .qty{display:flex;align-items:center;gap:8px}.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+  .token-big{font-size:54px;font-weight:900;line-height:1;text-align:center;margin:8px 0}
+  .hold{background:#fff3bf;border:1px solid #ffe066;border-radius:12px;padding:12px;text-align:center;font-weight:800}
+  .called{background:#ffe3e3;border-color:#ffa8a8}.ok{background:#d3f9d8;border-color:#8ce99a}
+  .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.counts div{background:#fff8ec;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .counts b{font-size:22px;display:block}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+  .toast{position:fixed;left:16px;right:16px;bottom:16px;background:var(--ink);color:#fff;padding:13px 16px;border-radius:12px;display:none;z-index:9}
+  .hidden{display:none!important} .tag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:#ffe8cc}
+</style>
+</head>
+<body>
+<header>
+  <h1>⏱ WaitLess</h1>
+  <p id="hotelLine">Loading hotel…</p>
+</header>
+<main>
+  <div class="tabs">
+    <button id="tabCustomer" class="on" onclick="showView('customer')">Customer</button>
+    <button id="tabStaff" onclick="showView('staff')">Hotel Staff</button>
+  </div>
+
+  <!-- CUSTOMER -->
+  <section id="viewCustomer">
+    <div class="card">
+      <div class="crowd"><span id="crowdDot" class="dot green"></span><span id="crowdText">Checking crowd…</span></div>
+      <p class="muted" id="crowdSub"></p>
+      <p class="muted"><b>5-minute rule:</b> hold starts <b>only when your token is called</b>. Example: token 9 completes → token 10 is called → then token 10 gets 5 minutes. While waiting, no countdown and no auto-cancel.</p>
+    </div>
+
+    <div class="card hidden" id="myTokenCard"></div>
+
+    <div class="card" id="bookCard">
+      <h2>Take a token</h2>
+      <label>Your name</label><input id="custName" autocomplete="name" placeholder="e.g. Srinath">
+      <label>Mobile number</label><input id="custMobile" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile">
+      <label>Party size</label>
+      <select id="custParty"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+      <h3>Pre-book food (optional) · Pay at hotel</h3>
+      <div id="menuList"></div>
+      <p><b>Pre-book total: ₹<span id="cartTotal">0</span></b> <span class="muted">(pay at hotel, no online payment)</span></p>
+      <button class="primary" id="takeTokenBtn" onclick="takeToken()">Take token</button>
+      <p class="muted" id="pausedNote"></p>
+    </div>
+  </section>
+
+  <!-- STAFF -->
+  <section id="viewStaff" class="hidden">
+    <div class="card" id="staffLogin">
+      <h2>Staff login</h2>
+      <label>Staff PIN</label><input id="staffPin" type="password" inputmode="numeric" placeholder="PIN">
+      <button class="primary" onclick="staffLogin()">Open staff view</button>
+      <p class="muted">PIN is set with the STAFF_PIN environment variable on the server. Local demo default is documented in README — change it before a real pilot.</p>
+    </div>
+
+    <div id="staffPanel" class="hidden">
+      <div class="card">
+        <h2>Live queue</h2>
+        <div class="counts" id="counts"></div>
+        <button class="primary" onclick="nextTable()">⏭ Next Table — call front token</button>
+        <div class="row" style="margin-top:10px">
+          <button class="small" id="pauseBtn" onclick="togglePause()">Pause booking</button>
+          <button class="small danger" onclick="resetDay()">Reset day</button>
+          <button class="small" onclick="staffLogout()">Logout</button>
+        </div>
+      </div>
+      <div class="card"><h3>Queue</h3><div id="queueList"></div></div>
+      <div class="card">
+        <h3>Add walk-in</h3>
+        <div class="row"><input id="walkName" placeholder="Name"><input id="walkParty" type="number" min="1" max="20" value="2"></div>
+        <button class="small" style="margin-top:10px" onclick="addWalkin()">Add walk-in token</button>
+      </div>
+      <div class="card">
+        <h3>Menu — sold out / available</h3><div id="staffMenu"></div>
+        <div class="row" style="margin-top:10px"><input id="newItemName" placeholder="New item name"><input id="newItemPrice" type="number" min="0" placeholder="Price ₹"></div>
+        <button class="small" style="margin-top:10px" onclick="addMenuItem()">Add menu item</button>
+      </div>
+      <div class="card">
+        <h3>Hotel settings</h3>
+        <label>Hotel name</label><input id="setHotelName">
+        <label>Area</label><input id="setArea">
+        <label>Average minutes per table</label><input id="setAvg" type="number" min="1" max="120">
+        <button class="small" style="margin-top:10px" onclick="saveSettings()">Save settings</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state=null, cart={}, myToken=null;
+let myId=localStorage.getItem('wl_token_id'), mySecret=localStorage.getItem('wl_token_secret');
+let staffPin=sessionStorage.getItem('wl_staff_pin')||'';
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3600)}
+async function api(path,opts={}){
+  const r=await fetch(path,{headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error||('Error '+r.status));
+  return data;
+}
+function showView(v){
+  $('viewCustomer').classList.toggle('hidden',v!=='customer');
+  $('viewStaff').classList.toggle('hidden',v!=='staff');
+  $('tabCustomer').classList.toggle('on',v==='customer');
+  $('tabStaff').classList.toggle('on',v==='staff');
+  if(v==='staff'&&staffPin) loadStaff();
+}
+async function loadState(){
+  try{
+    state=await api('/api/state');
+    $('hotelLine').textContent=state.hotel.name+' · '+state.hotel.area;
+    $('crowdDot').className='dot '+state.crowd;
+    $('crowdText').textContent=state.crowd==='green'?'Less crowd — good time':state.crowd==='yellow'?'Medium crowd':'High crowd';
+    $('crowdSub').textContent=state.waitingCount+' parties waiting'+(state.nowCalling?' · Now calling token '+state.nowCalling:'')+' · Estimated wait ≈ '+state.estWaitMins+' min';
+    $('pausedNote').textContent=state.bookingPaused?'Token booking is paused by the hotel right now.':'';
+    $('takeTokenBtn').disabled=state.bookingPaused;
+    renderMenu();
+  }catch(e){ $('crowdText').textContent='Cannot connect to server'; }
+}
+function renderMenu(){
+  $('menuList').innerHTML=state.menu.map(m=>`
+    <div class="menu-row"><div class="grow"><b>${esc(m.name)}</b><br><span class="muted">₹${m.price}</span>
+    ${m.available?'':' <span class="sold">Sold out</span>'}</div>
+    <div class="qty"><button onclick="changeQty('${m.id}',-1)" ${m.available?'':'disabled'}>−</button>
+    <b>${cart[m.id]||0}</b><button onclick="changeQty('${m.id}',1)" ${m.available?'':'disabled'}>+</button></div></div>`).join('');
+  $('cartTotal').textContent=state.menu.reduce((s,m)=>s+m.price*(cart[m.id]||0),0);
+}
+function changeQty(id,d){cart[id]=Math.max(0,Math.min(20,(cart[id]||0)+d));renderMenu()}
+async function takeToken(){
+  try{
+    const items=Object.entries(cart).filter(([,q])=>q>0).map(([id,qty])=>({id,qty}));
+    const data=await api('/api/tokens',{method:'POST',body:JSON.stringify({
+      name:$('custName').value,mobile:$('custMobile').value,party:Number($('custParty').value),items})});
+    myId=data.token.id;mySecret=data.secret;
+    localStorage.setItem('wl_token_id',myId);localStorage.setItem('wl_token_secret',mySecret);
+    cart={};toast('Token '+myId+' ready!');loadState();loadMyToken();
+  }catch(e){toast(e.message)}
+}
+async function loadMyToken(){
+  if(!myId||!mySecret){$('myTokenCard').classList.add('hidden');return}
+  try{
+    const data=await api('/api/tokens/'+myId,{headers:{'x-token-secret':mySecret}});
+    myToken=data.token;renderMyToken();
+  }catch(e){ /* token may belong to a reset day */ }
+}
+function holdHtml(t){
+  if(t.status==='waiting') return `<div class="hold">⏸ 5-minute hold: not started yet.<br><span class="muted">It starts only when token ${t.id} is called. ${t.partiesAhead} part${t.partiesAhead===1?'y':'ies'} ahead.</span></div>`;
+  if(t.status==='called'){
+    const left=Math.max(0,Math.ceil((t.holdExpiresAt-Date.now())/1000));
+    const mm=Math.floor(left/60),ss=String(left%60).padStart(2,'0');
+    return `<div class="hold called">🔔 Your token is called! Reach within ${mm}:${ss}<br><span class="muted">No check-in in time = token auto-cancels.</span></div>`;
+  }
+  if(t.status==='seated') return `<div class="hold ok">🎉 Seated. Enjoy your lunch!</div>`;
+  if(t.status==='cancelled') return `<div class="hold called">❌ Token cancelled${t.cancelReason==='no-show-hold-expired'?' — 5-minute hold expired':''}. You can take a fresh token.</div>`;
+  return '';
+}
+function renderMyToken(){
+  const t=myToken;if(!t)return;
+  $('myTokenCard').classList.remove('hidden');
+  $('myTokenCard').innerHTML=`
+    <p class="muted" style="text-align:center;margin:0">YOUR TOKEN · ${esc(t.name)} · ${t.party} people</p>
+    <div class="token-big">${t.id}</div>
+    ${holdHtml(t)}
+    ${t.items.length?`<p><b>Pre-booked:</b> ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}<br><b>Total ₹${t.total}</b> · Pay at hotel</p>`:''}
+    ${t.checkedIn&&t.status==='waiting'?'<p class="muted">✅ Checked in early — when called, you go straight to the table, no countdown.</p>':''}
+    <div class="row" style="margin-top:12px">
+      ${(t.status==='waiting'||t.status==='called')?`<button class="small" onclick="checkin()">I'm here — check in</button>
+      <button class="small danger" onclick="cancelMine()">Cancel token</button>`:''}
+      ${(t.status==='seated'||t.status==='cancelled')?`<button class="small" onclick="clearMine()">Take new token</button>`:''}
+    </div>`;
+}
+async function checkin(){try{const d=await api('/api/tokens/'+myId+'/checkin',{method:'POST',headers:{'x-token-secret':mySecret},body:'{}'});myToken=d.token;renderMyToken();toast('Checked in ✅')}catch(e){toast(e.message);loadMyToken()}}
+async function cancelMine(){try{const d=await api('/api/tokens/'+myId+'/cancel',{method:'POST',headers:{'x-token-secret':mySecret},body:'{}'});myToken=d.token;renderMyToken()}catch(e){toast(e.message)}}
+function clearMine(){myId=mySecret=myToken=null;localStorage.removeItem('wl_token_id');localStorage.removeItem('wl_token_secret');$('myTokenCard').classList.add('hidden')}
+
+// Staff
+async function staffLogin(){
+  staffPin=$('staffPin').value;
+  try{await api('/api/staff/login',{method:'POST',headers:{'x-staff-pin':staffPin},body:'{}'});
+    sessionStorage.setItem('wl_staff_pin',staffPin);loadStaff();
+  }catch(e){toast(e.message)}
+}
+function staffLogout(){staffPin='';sessionStorage.removeItem('wl_staff_pin');$('staffPanel').classList.add('hidden');$('staffLogin').classList.remove('hidden')}
+async function staffApi(path,opts={}){return api(path,{...opts,headers:{'x-staff-pin':staffPin,...(opts.headers||{})}})}
+async function loadStaff(){
+  try{
+    const s=await staffApi('/api/staff/state');
+    $('staffLogin').classList.add('hidden');$('staffPanel').classList.remove('hidden');
+    const c=s.counts;
+    $('counts').innerHTML=[['Issued',c.issued],['Waiting',c.waiting],['Seated',c.seated],['No-shows',c.noShows],['Cancelled',c.cancelled],['Pre-book ₹',c.preBookedValue]]
+      .map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('');
+    $('pauseBtn').textContent=s.bookingPaused?'Resume booking':'Pause booking';
+    $('setHotelName').value=s.hotel.name;$('setArea').value=s.hotel.area;$('setAvg').value=s.hotel.avgTableMins;
+    const active=s.tokens.filter(t=>t.status==='waiting'||t.status==='called');
+    $('queueList').innerHTML=active.length?active.map(t=>`
+      <div class="qrow"><div class="grow"><b>Token ${t.id}</b> · ${esc(t.name)} · ${t.party} people
+      <span class="tag">${t.status}${t.checkedIn?' · checked in':''}</span><br>
+      <span class="muted">${esc(t.mobile||'')} ${t.items.length?'· '+t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')+' · ₹'+t.total:''}
+      ${t.status==='waiting'?'· ⏸ hold not started':''}
+      ${t.status==='called'?'· ⏳ hold ends '+new Date(t.holdExpiresAt).toLocaleTimeString():''}</span></div>
+      <button class="small" onclick="staffAction(${t.id},'seated')">Seated</button>
+      <button class="small danger" onclick="staffAction(${t.id},'noshow')">No-show</button></div>`).join('')
+      :'<p class="muted">No active tokens.</p>';
+    $('staffMenu').innerHTML=s.menu.map(m=>`
+      <div class="menu-row"><div class="grow"><b>${esc(m.name)}</b> <span class="muted">₹${m.price}</span>
+      ${m.available?'':' <span class="sold">Sold out</span>'}</div>
+      <button class="small" onclick="toggleMenu('${m.id}')">${m.available?'Mark sold out':'Make available'}</button></div>`).join('');
+  }catch(e){toast(e.message)}
+}
+async function nextTable(){try{const d=await staffApi('/api/staff/next',{method:'POST',body:'{}'});
+  toast(d.token.status==='seated'?'Token '+d.token.id+' seated (early check-in)':'Token '+d.token.id+' called — 5-minute hold started');loadStaff();loadState()}catch(e){toast(e.message)}}
+async function staffAction(id,action){try{await staffApi('/api/staff/tokens/'+id+'/'+action,{method:'POST',body:'{}'});loadStaff();loadState()}catch(e){toast(e.message)}}
+async function addWalkin(){try{await staffApi('/api/staff/walkin',{method:'POST',body:JSON.stringify({name:$('walkName').value,party:Number($('walkParty').value)})});$('walkName').value='';loadStaff();loadState()}catch(e){toast(e.message)}}
+async function togglePause(){try{const s=await staffApi('/api/staff/state');await staffApi('/api/staff/pause',{method:'POST',body:JSON.stringify({paused:!s.bookingPaused})});loadStaff();loadState()}catch(e){toast(e.message)}}
+async function resetDay(){if(!confirm('Reset today? All tokens will be cleared.'))return;try{await staffApi('/api/staff/reset-day',{method:'POST',body:'{}'});loadStaff();loadState()}catch(e){toast(e.message)}}
+async function toggleMenu(id){try{await staffApi('/api/staff/menu/'+id+'/toggle',{method:'POST',body:'{}'});loadStaff();loadState()}catch(e){toast(e.message)}}
+async function addMenuItem(){try{await staffApi('/api/staff/menu',{method:'POST',body:JSON.stringify({name:$('newItemName').value,price:Number($('newItemPrice').value)})});$('newItemName').value='';$('newItemPrice').value='';loadStaff();loadState()}catch(e){toast(e.message)}}
+async function saveSettings(){try{await staffApi('/api/staff/settings',{method:'PUT',body:JSON.stringify({hotelName:$('setHotelName').value,area:$('setArea').value,avgTableMins:Number($('setAvg').value)})});toast('Settings saved');loadState()}catch(e){toast(e.message)}}
+
+loadState();loadMyToken();
+setInterval(()=>{loadState();loadMyToken();if(staffPin&&!$('viewStaff').classList.contains('hidden'))loadStaff()},3000);
+setInterval(()=>{if(myToken&&myToken.status==='called')renderMyToken()},1000);
+</script>
+</body>
+</html>
