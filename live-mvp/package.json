@@ -1,1 +1,1 @@
-{"description":"WaitLess live lunch queue for one hotel. Dependency-free Node.js.","engines":{"node":">=18"},"main":"server.js","name":"waitless-live-one-hotel-mvp","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
+{"description":"WaitLess Premium — live lunch queue, token, menu pre-booking and staff console for one hotel. Dependency-free Node.js.","engines":{"node":">=18"},"main":"server.js","name":"waitless-live-one-hotel-mvp","private":true,"scripts":{"check":"node --check server.js","start":"node server.js"},"version":"2.0.0"}
