@@ -3,609 +3,1502 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2e24">
-<meta name="description" content="WaitLess — live lunch queue, token and food pre-booking for one hotel. Pay at hotel.">
-<title>WaitLess — Live Lunch Queue</title>
+<meta name="theme-color" content="#083f31">
+<meta name="description" content="TokenTable by WaitLess — Skip the queue. Save your lunch. Live hotel queues, tokens and food pre-booking.">
+<title>TokenTable — Skip the queue. Save your lunch.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23084c3a'/%3E%3Cstop offset='.55' stop-color='%230e7c66'/%3E%3Cstop offset='1' stop-color='%2314a085'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8 14a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v8a7 7 0 0 0 0 14v14a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V36a7 7 0 0 0 0-14z' fill='url(%23g)'/%3E%3Cpath d='M20 20h24M32 20v24' stroke='%23f2c94c' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M47 13a17 17 0 0 1 6 12' fill='none' stroke='%23f2c94c' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='48' r='4' fill='%23f2c94c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#12211b; --muted:#63736a; --cream:#f7f2e7; --paper:#fffdf8;
-  --deep:#0b2e24; --deep2:#104233; --gold:#c9a227; --gold2:#e7c65a;
-  --saffron:#e8590c; --green:#1f9d55; --amber:#e67700; --red:#d64545;
-  --line:#e7ddc8; --shadow:0 18px 45px rgba(11,46,36,.14); --radius:22px;
+ --ink:#13231d;--muted:#64746b;--cream:#f8f3e8;--paper:#fffdf8;--deep:#083f31;--deep2:#0b5c46;--teal:#0e7c66;--teal2:#14a085;
+ --gold:#c9a227;--gold2:#f2c94c;--saffron:#e8590c;--green:#178a4c;--amber:#d97706;--red:#cf3f3f;--violet:#6d4fc2;
+ --line:#e8dec9;--shadow:0 20px 50px rgba(8,63,49,.15);--shadow-sm:0 10px 28px rgba(8,63,49,.09);--r:22px;
+ --grad:linear-gradient(125deg,#07392c,#0b5c46 48%,#0e7c66 78%,#7a5b10 135%);
+ --grad-gold:linear-gradient(145deg,#f6d873,#e7c65a 45%,#c9a227);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
-  radial-gradient(900px 420px at 85% -80px,rgba(201,162,39,.28),transparent 60%),
-  radial-gradient(700px 380px at -10% 240px,rgba(16,66,51,.16),transparent 60%),var(--cream);
-  color:var(--ink);-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid rgba(201,162,39,.75);outline-offset:2px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px 110px}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;
+ background:radial-gradient(950px 460px at 88% -90px,rgba(242,201,76,.34),transparent 62%),
+ radial-gradient(760px 420px at -12% 260px,rgba(14,124,102,.18),transparent 62%),
+ radial-gradient(600px 380px at 110% 72%,rgba(232,89,12,.10),transparent 60%),var(--cream);min-height:100dvh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid rgba(201,162,39,.8);outline-offset:2px;border-radius:8px}
+::selection{background:#f2c94c}
+svg.ic{flex:none;display:inline-block;vertical-align:-3px}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13.5px;line-height:1.55}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px 118px}
 /* ---------- top bar ---------- */
-.topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(11,46,36,.92);color:#fff;border-bottom:1px solid rgba(231,198,90,.35)}
-.topbar-in{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.2px;font-size:20px}
-.logo-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--deep);font-size:20px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.logo small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#d8e6dd;font-weight:700}
-.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
-.pillbtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px}
-.pillbtn.on{background:var(--gold);border-color:var(--gold);color:var(--deep)}
+.topbar{position:sticky;top:0;z-index:50;color:#fff;border-bottom:1px solid rgba(242,201,76,.38);
+ background:linear-gradient(100deg,rgba(6,48,38,.97),rgba(11,92,70,.94) 60%,rgba(14,124,102,.92));backdrop-filter:blur(14px)}
+.topbar-in{max-width:1140px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;background:none;border:0;color:#fff;text-align:left;padding:0}
+.brand .bname{font-family:Fraunces,Georgia,serif;font-size:23px;font-weight:900;letter-spacing:.1px;line-height:1}
+.brand .bname em{font-style:normal;color:var(--gold2)}
+.brand small{display:block;font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:#cfe6da;font-weight:800;margin-top:3px}
+.logo-mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.10);
+ border:1px solid rgba(242,201,76,.55);box-shadow:0 10px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+.topnav{margin-left:auto;display:none;gap:6px;align-items:center}
+@media(min-width:860px){.topnav{display:flex}.bottomnav{display:none!important}}
+.topnav button{border:1px solid transparent;background:transparent;color:#e6f2ec;border-radius:999px;padding:9px 15px;font-weight:800;font-size:14px;display:flex;gap:7px;align-items:center;transition:.18s}
+.topnav button:hover{background:rgba(255,255,255,.10)}
+.topnav button.on{background:var(--grad-gold);color:var(--deep);box-shadow:0 8px 18px rgba(0,0,0,.22)}
+.pillbtn{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.09);color:#fff;border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px}
 .live-dot{width:9px;height:9px;border-radius:50%;background:#37e08b;display:inline-block;box-shadow:0 0 0 0 rgba(55,224,139,.7);animation:pulse 1.8s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(55,224,139,0)}100%{box-shadow:0 0 0 0 rgba(55,224,139,0)}}
-/* ---------- hero ---------- */
-.hero{margin-top:22px;border-radius:30px;overflow:hidden;color:#fff;box-shadow:var(--shadow);position:relative;
-  background:linear-gradient(120deg,rgba(11,46,36,.97),rgba(16,66,51,.9) 55%,rgba(90,64,10,.88)),
-  radial-gradient(600px 300px at 90% 0%,rgba(231,198,90,.5),transparent 60%)}
-.hero-in{padding:30px 26px 24px;position:relative}
-.eyebrow{letter-spacing:.24em;text-transform:uppercase;font-size:11px;font-weight:900;color:var(--gold2)}
-.hero h1{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,6vw,58px);line-height:1.02;margin:10px 0 8px;font-weight:700}
-.hero .tagline{font-size:clamp(15px,2.4vw,19px);color:#e9f2ec;max-width:640px;margin:0}
-.hero .area{margin-top:10px;color:#cfe0d5;font-weight:700}
-.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
-.stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px;backdrop-filter:blur(8px)}
-.stat b{font-size:clamp(22px,4vw,32px);display:block;line-height:1}
-.stat span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#d8e6dd;font-weight:800}
-.meter{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:18px}
-.meter i{display:block;height:100%;border-radius:99px;transition:width .7s ease;background:linear-gradient(90deg,#37e08b,var(--gold2),#ff7a59)}
-.crowd-line{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-weight:800;flex-wrap:wrap}
-.crowd-line .muted-w{color:#cfe0d5;font-weight:600}
-/* ---------- layout / cards ---------- */
-.grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
-@media(min-width:920px){.grid.two{grid-template-columns:380px 1fr;align-items:start}.grid.staff{grid-template-columns:1.35fr .9fr;align-items:start}}
-.card{background:rgba(255,253,248,.94);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 10px 30px rgba(11,46,36,.07)}
-.card h2{font-family:Fraunces,Georgia,serif;font-size:26px;margin:0 0 6px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.view{animation:rise .38s ease both}
+#app.no-anim .view{animation:none}
+/* ---------- bottom nav ---------- */
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;
+ width:min(560px,calc(100% - 20px));display:flex;gap:4px;padding:7px;border-radius:24px;color:#fff;
+ background:rgba(7,52,41,.96);border:1px solid rgba(242,201,76,.45);box-shadow:0 24px 50px rgba(0,0,0,.32);backdrop-filter:blur(14px)}
+.bottomnav button{flex:1;border:0;background:transparent;color:#cfe6da;border-radius:17px;padding:8px 2px 7px;font-size:11.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;transition:.18s}
+.bottomnav button.on{background:var(--grad-gold);color:var(--deep)}
+.bottomnav .dot{position:absolute;top:6px;right:calc(50% - 17px);width:9px;height:9px;border-radius:50%;background:#ff5a5a;border:2px solid #07392c}
+/* ---------- generic ---------- */
+.card{background:rgba(255,253,248,.96);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow-sm)}
+.card h2{font-family:Fraunces,Georgia,serif;font-size:27px;margin:0 0 6px;line-height:1.12}
 .card h3{margin:0 0 10px;font-size:17px}
-.sub{color:var(--muted);margin:0 0 14px;line-height:1.5}
-label{display:block;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
-input,select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;background:#fff;color:var(--ink)}
-input:focus,select:focus{border-color:var(--gold);outline:3px solid rgba(201,162,39,.25)}
-.btn{border:0;border-radius:15px;padding:14px 18px;font-weight:900;background:linear-gradient(145deg,var(--deep2),var(--deep));color:#fff;box-shadow:0 12px 24px rgba(11,46,36,.22);transition:transform .15s,opacity .15s}
-.btn:hover{transform:translateY(-1px)} .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.btn.gold{background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--deep)}
-.btn.wide{width:100%}
-.btn.small{padding:9px 13px;border-radius:11px;font-size:14px;box-shadow:none}
+.sub{color:var(--muted);margin:0 0 14px;line-height:1.55}
+label{display:block;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:15px 0 6px}
+input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 4px rgba(201,162,39,.22)}
+input.err{border-color:var(--red);box-shadow:0 0 0 4px rgba(207,63,63,.14)}
+.field-err{color:var(--red);font-size:13px;font-weight:700;margin-top:5px;display:none}
+.field-err.show{display:block}
+.btn{border:0;border-radius:15px;padding:14px 18px;font-weight:900;background:linear-gradient(145deg,var(--deep2),var(--deep));color:#fff;
+ box-shadow:0 12px 24px rgba(8,63,49,.22);transition:transform .15s,opacity .15s,box-shadow .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{transform:translateY(-1px);box-shadow:0 16px 30px rgba(8,63,49,.26)}
+.btn:active{transform:translateY(0) scale(.99)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.gold{background:var(--grad-gold);color:var(--deep);box-shadow:0 12px 26px rgba(201,162,39,.34)}
+.btn.teal{background:linear-gradient(145deg,var(--teal2),var(--teal))}
+.btn.wide{width:100%}.btn.small{padding:9px 13px;border-radius:11px;font-size:14px;box-shadow:none}
 .btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
-.btn.danger{background:#fff;color:var(--red);border:1.5px solid #f3c2c2}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid #f0bcbc}
+.btn.big{font-size:17px;padding:17px 20px;border-radius:17px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
-.seg{display:flex;background:#e9dfc9;border-radius:999px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:11px;font-weight:900;color:var(--deep)}
-.seg button.on{background:var(--deep);color:#fff;box-shadow:0 8px 18px rgba(11,46,36,.25)}
-.viewtabs{margin-top:18px}
-/* ---------- fit checker ---------- */
-.fit-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.fit-options button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px 8px;font-weight:900;color:var(--deep)}
-.fit-options button b{font-size:24px;display:block}
-.fit-options button.on{border-color:var(--gold);background:#fff7dd;box-shadow:0 10px 22px rgba(201,162,39,.2)}
-.verdict{margin-top:14px;border-radius:16px;padding:15px;font-weight:800;line-height:1.5}
-.verdict.ok{background:#e4f7ea;border:1px solid #9fe3b6}
-.verdict.tight{background:#fff3d6;border:1px solid #f0d48a}
-.verdict.no{background:#ffe7e7;border:1px solid #f3b3b3}
-.rule{margin-top:14px;background:#fff7dd;border:1px dashed var(--gold);border-radius:16px;padding:14px;line-height:1.55}
-/* ---------- menu ---------- */
-.menu-tools{display:grid;gap:12px;margin-bottom:14px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.seg{display:flex;background:#eadfc6;border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:11px 6px;font-weight:900;color:var(--deep);font-size:14px;transition:.18s}
+.seg button.on{background:linear-gradient(145deg,var(--deep2),var(--deep));color:#fff;box-shadow:0 8px 18px rgba(8,63,49,.28)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
-.chip{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:900;color:var(--deep)}
-.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.chip{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:800;color:var(--deep);font-size:14px;transition:.16s}
+.chip:hover{border-color:var(--gold)}
+.chip.on{background:linear-gradient(145deg,var(--deep2),var(--deep));color:#fff;border-color:var(--deep);box-shadow:0 8px 18px rgba(8,63,49,.24)}
+.badge{font-size:11px;font-weight:900;letter-spacing:.03em;padding:4px 9px;border-radius:999px;background:#eef4ef;color:var(--deep);display:inline-flex;align-items:center;gap:4px}
+.badge.pop{background:#fff0c2;color:#7a5b00}.badge.sold{background:#ffe1e1;color:var(--red)}
+.badge.paid{background:linear-gradient(145deg,#efe6ff,#e2d4ff);color:#4c2f9e}
+.badge.free{background:#e2f5e9;color:#0f6b3a}.badge.paused{background:#3a3a3a;color:#fff}
+.empty{text-align:center;color:var(--muted);padding:38px 18px;border:1.5px dashed var(--line);border-radius:20px;background:rgba(255,253,248,.9);line-height:1.6}
+.empty b{color:var(--ink);font-size:17px}
+.skel{border-radius:20px;background:linear-gradient(100deg,#efe7d3 40%,#faf4e3 50%,#efe7d3 60%);background-size:200% 100%;animation:shimmer 1.3s infinite;min-height:150px;border:1px solid var(--line)}
+@keyframes shimmer{to{background-position:-200% 0}}
+.alert{border-radius:16px;padding:14px 16px;line-height:1.55;font-weight:700}
+.alert.err{background:#ffe9e9;border:1px solid #f0b4b4;color:#8c2323}
+.alert.ok{background:#e2f5e9;border:1px solid #9fe3b6;color:#0f5c33}
+.alert.test{background:repeating-linear-gradient(45deg,#fff6d8,#fff6d8 14px,#ffedb8 14px,#ffedb8 28px);border:2px dashed var(--gold);color:#6b5200;text-align:center}
+.grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:940px){.grid.two{grid-template-columns:390px 1fr;align-items:start}.grid.staff{grid-template-columns:1.35fr .9fr;align-items:start}.grid.hotels{grid-template-columns:1fr 1fr}}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(102px + env(safe-area-inset-bottom));z-index:80;
+ background:linear-gradient(145deg,var(--deep2),var(--deep));color:#fff;padding:14px 19px;border-radius:15px;box-shadow:var(--shadow);
+ opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 28px);text-align:center;font-weight:800;border:1px solid rgba(242,201,76,.5)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px;line-height:1.7}
+/* ---------- auth / splash ---------- */
+.splash{margin-top:22px;border-radius:32px;overflow:hidden;color:#fff;box-shadow:var(--shadow);position:relative;background:var(--grad)}
+.splash:before{content:"";position:absolute;inset:0;background:radial-gradient(560px 300px at 92% -40px,rgba(242,201,76,.55),transparent 62%),radial-gradient(420px 260px at -60px 110%,rgba(20,160,133,.5),transparent 60%)}
+.splash-in{position:relative;padding:36px 26px 28px;text-align:center}
+.splash .logo-big{width:92px;height:92px;margin:0 auto 14px;border-radius:27px;display:grid;place-items:center;background:rgba(255,255,255,.10);border:1px solid rgba(242,201,76,.6);box-shadow:0 20px 40px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+.splash h1{font-family:Fraunces,Georgia,serif;font-size:clamp(42px,8vw,66px);margin:0;line-height:1;font-weight:900}
+.splash h1 em{font-style:normal;color:var(--gold2)}
+.splash .tag{font-size:clamp(17px,3vw,22px);font-weight:800;color:#fdf3d0;margin:10px 0 4px}
+.splash .by{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#bcdccf;font-weight:800}
+.splash-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;text-align:left}
+.splash-feats div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.17);border-radius:17px;padding:14px;backdrop-filter:blur(8px)}
+.splash-feats b{display:block;font-size:14.5px;margin:7px 0 3px}
+.splash-feats span{font-size:12.5px;color:#d8e9df;line-height:1.45;display:block}
+.splash-feats .fic{width:36px;height:36px;border-radius:11px;background:var(--grad-gold);color:var(--deep);display:grid;place-items:center}
+@media(max-width:560px){.splash-feats{grid-template-columns:1fr}.splash-feats div{display:flex;gap:12px;align-items:center}.splash-feats b{margin:0}}
+.auth-card{max-width:520px;margin:-34px auto 0;position:relative;z-index:2;border-radius:26px;padding:24px;box-shadow:var(--shadow)}
+.staff-entry{display:block;width:100%;margin-top:16px;background:none;border:0;color:var(--deep);font-weight:900;padding:10px;border-radius:12px}
+.staff-entry:hover{background:#f3ecd9}
+/* ---------- hotels home ---------- */
+.greet{margin:24px 0 4px}
+.greet .eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:11px;font-weight:900;color:#8a6d00}
+.greet h1{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,5.4vw,44px);margin:6px 0 4px;line-height:1.06}
+.greet p{color:var(--muted);margin:0;font-size:15.5px}
+.searchbar{position:relative;margin:18px 0 12px}
+.searchbar input{padding-left:46px;border-radius:999px;box-shadow:var(--shadow-sm);border-color:#e2d5b8}
+.searchbar .sic{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.tools-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tools-row .chips{flex:1;min-width:220px}
+.sortsel{width:auto;border-radius:999px;padding:10px 36px 10px 15px;font-weight:800;font-size:14px;box-shadow:var(--shadow-sm)}
+.hotel-card{background:rgba(255,253,248,.97);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow-sm);
+ text-align:left;width:100%;padding:0;color:var(--ink);transition:transform .18s,box-shadow .18s;display:block}
+.hotel-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.hotel-band{position:relative;padding:18px 20px 16px;color:#fff;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.hotel-band:before{content:"";position:absolute;inset:0;background:radial-gradient(340px 170px at 95% -30px,rgba(255,255,255,.35),transparent 62%)}
+.hotel-band .hic{position:absolute;right:16px;top:14px;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;backdrop-filter:blur(6px)}
+.hotel-band h3{position:relative;font-family:Fraunces,Georgia,serif;font-size:26px;margin:0;line-height:1.1;padding-right:64px}
+.hotel-band .tagline{position:relative;color:rgba(255,255,255,.88);font-size:13.5px;margin-top:4px;font-weight:600}
+.hotel-meta{display:flex;gap:7px;flex-wrap:wrap;padding:14px 18px 0}
+.hotel-meta .badge{background:#f3ecd9}
+.live-queue{margin:14px 18px 18px;border-radius:18px;padding:15px 16px;background:linear-gradient(150deg,#f2f8f3,#fdf6e0);border:1px solid #dfe8d8}
+.live-queue .lq-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.crowd-pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 13px;font-weight:900;font-size:13px}
+.crowd-pill.less{background:#d9f7e3;color:#0f6b3a}.crowd-pill.moderate{background:#fff0c2;color:#7a5b00}
+.crowd-pill.busy{background:#ffe3c2;color:#9a4a00}.crowd-pill.full{background:#ffe1e1;color:#b3261e}
+.meter{height:10px;border-radius:99px;background:#e7dfc9;overflow:hidden;margin-top:11px}
+.meter i{display:block;height:100%;border-radius:99px;transition:width .7s ease;background:linear-gradient(90deg,#2fbf71,#f2c94c,#ff7a59)}
+.lq-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px;text-align:center}
+.lq-stats b{font-size:23px;display:block;line-height:1.05;color:var(--deep)}
+.lq-stats span{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:900}
+/* ---------- hotel detail ---------- */
+.backbtn{background:none;border:0;font-weight:900;color:var(--deep);padding:10px 4px;display:inline-flex;gap:6px;align-items:center;font-size:15px}
+.hero{border-radius:30px;overflow:hidden;color:#fff;box-shadow:var(--shadow);position:relative}
+.hero-in{padding:28px 24px 22px;position:relative}
+.hero-in:before{content:"";position:absolute;inset:0;background:radial-gradient(560px 280px at 92% -40px,rgba(255,255,255,.32),transparent 62%)}
+.hero .eyebrow{position:relative;letter-spacing:.22em;text-transform:uppercase;font-size:11px;font-weight:900;color:rgba(255,255,255,.85)}
+.hero h1{position:relative;font-family:Fraunces,Georgia,serif;font-size:clamp(32px,6vw,52px);line-height:1.03;margin:8px 0 6px}
+.hero .tagline{position:relative;color:rgba(255,255,255,.92);max-width:640px;margin:0;font-size:16px}
+.hero .area{position:relative;margin-top:10px;font-weight:800;color:rgba(255,255,255,.9);display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.hero-grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:22px}
+.stat{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);border-radius:17px;padding:13px;backdrop-filter:blur(8px)}
+.stat b{font-size:clamp(21px,4vw,30px);display:block;line-height:1}
+.stat span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);font-weight:800}
+.hero .meter{background:rgba(255,255,255,.22)}
+.crowd-line{position:relative;display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-weight:800;flex-wrap:wrap}
+@media(max-width:640px){.hero-grid{grid-template-columns:1fr 1fr}.hero-in{padding:23px 18px}}
+.fit-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fit-options button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px 8px;font-weight:900;color:var(--deep);transition:.16s}
+.fit-options button b{font-size:24px;display:block}
+.fit-options button.on{border-color:var(--gold);background:#fff7dd;box-shadow:0 10px 22px rgba(201,162,39,.22)}
+.verdict{margin-top:14px;border-radius:16px;padding:15px;font-weight:750;line-height:1.55}
+.verdict.ok{background:#e4f7ea;border:1px solid #9fe3b6}.verdict.tight{background:#fff3d6;border:1px solid #f0d48a}.verdict.no{background:#ffe7e7;border:1px solid #f3b3b3}
+.rule{margin-top:14px;border-radius:17px;padding:15px;line-height:1.6;background:linear-gradient(150deg,#fff9e6,#fdf0cd);border:1.5px dashed var(--gold)}
+.rule .rrow{display:flex;gap:11px;padding:7px 0}
+.rule .rrow+.rrow{border-top:1px solid rgba(201,162,39,.35)}
+.rule .ric{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:#fff;border:1px solid var(--line)}
+.party-row{display:flex;gap:8px;flex-wrap:wrap}
+.party-row button{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:900;color:var(--deep);font-size:16px;transition:.15s}
+.party-row button.on{background:linear-gradient(145deg,var(--deep2),var(--deep));color:#fff;border-color:var(--deep)}
+/* ---------- menu ---------- */
 .menu-grid{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:640px){.menu-grid{grid-template-columns:1fr 1fr}}
-.dish{border:1px solid var(--line);border-radius:18px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden}
+.dish{border:1px solid var(--line);border-radius:19px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden;transition:box-shadow .16s,transform .16s}
+.dish:hover{box-shadow:var(--shadow-sm)}
 .dish:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(var(--gold2),var(--saffron))}
-.dish.soldout{opacity:.58;filter:grayscale(.35)}
-.dish h4{margin:0;font-size:16px;padding-left:6px}
-.dish p{margin:0;color:var(--muted);font-size:13px;line-height:1.45;padding-left:6px;flex:1}
-.badges{display:flex;gap:6px;flex-wrap:wrap;padding-left:6px}
-.badge{font-size:11px;font-weight:900;letter-spacing:.04em;padding:4px 8px;border-radius:999px;background:#eef4ef;color:var(--deep)}
-.badge.veg{color:#137333}.badge.non-veg{color:#b3261e}.badge.pop{background:#fff0c2;color:#7a5b00}.badge.sold{background:#ffe1e1;color:var(--red)}
-.dish-foot{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
+.dish.soldout{opacity:.56;filter:grayscale(.4)}
+.dish h4{margin:0;font-size:16px;padding-left:7px}
+.dish p{margin:0;color:var(--muted);font-size:13px;line-height:1.45;padding-left:7px;flex:1}
+.badges{display:flex;gap:6px;flex-wrap:wrap;padding-left:7px;align-items:center}
+.vegdot{width:17px;height:17px;border:2px solid #178a4c;border-radius:4px;display:inline-grid;place-items:center;background:#fff}
+.vegdot i{width:7px;height:7px;border-radius:50%;background:#178a4c}
+.vegdot.non{border-color:#b3261e}.vegdot.non i{background:#b3261e;border-radius:1px;transform:rotate(45deg)}
+.dish-foot{display:flex;align-items:center;justify-content:space-between;padding-left:7px}
 .price{font-size:19px;font-weight:900}
 .qty{display:flex;align-items:center;gap:9px}
-.qty button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--cream);font-size:19px;font-weight:900;color:var(--deep)}
-.qty b{min-width:18px;text-align:center}
-.empty{text-align:center;color:var(--muted);padding:34px 16px;border:1.5px dashed var(--line);border-radius:18px;background:#fff}
-.cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:45;width:min(680px,calc(100% - 24px));
-  background:rgba(11,46,36,.96);color:#fff;border:1px solid rgba(231,198,90,.45);border-radius:20px;padding:13px 15px;
-  display:none;align-items:center;gap:14px;box-shadow:0 22px 45px rgba(0,0,0,.3);backdrop-filter:blur(12px)}
-.cartbar.show{display:flex}.cartbar .grow{flex:1}.cartbar b{font-size:19px}.cartbar span{color:#cfe0d5;font-size:13px}
-/* ---------- token ---------- */
-.token-card{border:2px solid var(--gold);background:linear-gradient(160deg,#fffdf4,#fff6da)}
-.token-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.token-big{font-family:Fraunces,Georgia,serif;font-size:clamp(72px,18vw,118px);line-height:.95;font-weight:700;color:var(--deep)}
-.status-chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 12px;font-weight:900;background:#e4f7ea;color:#137333}
-.status-chip.called{background:#ffe1e1;color:#b3261e}.status-chip.cancelled{background:#eee;color:#666}
-.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:20px 0 8px}
-.step{text-align:center;font-size:12px;font-weight:900;color:var(--muted)}
-.step i{display:block;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:#e9dfc9;color:var(--deep);font-style:normal;line-height:30px}
-.step.done{color:var(--deep)}.step.done i{background:var(--deep);color:#fff}
-.step.now i{background:var(--gold);color:var(--deep);box-shadow:0 0 0 6px rgba(201,162,39,.22)}
-.hold{border-radius:18px;padding:17px;text-align:center;font-weight:900;line-height:1.55;background:#fff3bf;border:1px solid #ecd27a}
-.hold.called{background:#ffe3e3;border-color:#f0a8a8;font-size:19px}
+.qty button{width:37px;height:37px;border-radius:50%;border:1.5px solid var(--line);background:var(--cream);font-size:19px;font-weight:900;color:var(--deep);transition:.14s}
+.qty button:hover:not(:disabled){background:var(--gold2)}
+.qty button:disabled{opacity:.4;cursor:not-allowed}
+.qty b{min-width:19px;text-align:center;font-variant-numeric:tabular-nums}
+.cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:46;width:min(700px,calc(100% - 24px));
+ background:rgba(7,52,41,.97);color:#fff;border:1px solid rgba(242,201,76,.5);border-radius:21px;padding:13px 15px;
+ display:none;align-items:center;gap:13px;box-shadow:0 24px 48px rgba(0,0,0,.32);backdrop-filter:blur(12px);animation:rise .3s ease both}
+.cartbar.show{display:flex}.cartbar .grow{flex:1}.cartbar b{font-size:18px}.cartbar span{color:#cfe6da;font-size:12.5px}
+@media(min-width:860px){.cartbar{bottom:22px}}
+/* ---------- payment sheet ---------- */
+.sheet-back{position:fixed;inset:0;z-index:70;background:rgba(6,40,31,.62);backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center}
+.sheet-back.show{display:flex}
+.sheet{background:var(--paper);width:min(560px,100%);max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));
+ box-shadow:0 -20px 60px rgba(0,0,0,.35);animation:sheetup .32s cubic-bezier(.2,.9,.25,1) both}
+@keyframes sheetup{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:640px){.sheet-back{align-items:center;padding:20px}.sheet{border-radius:28px}}
+.sheet .grab{width:46px;height:5px;border-radius:99px;background:#ddd2b8;margin:0 auto 16px}
+.pay-method{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:17px;padding:15px;background:#fff;cursor:pointer;transition:.16s;width:100%;text-align:left}
+.pay-method.on{border-color:var(--gold);background:#fff8e2;box-shadow:0 10px 22px rgba(201,162,39,.18)}
+.pay-method .pmic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,var(--deep2),var(--teal));color:#fff;flex:none}
+.pay-method b{display:block}.pay-method span{font-size:13px;color:var(--muted)}
+.pay-method .radio{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid #cbbd97;flex:none;display:grid;place-items:center}
+.pay-method.on .radio{border-color:var(--gold)}
+.pay-method.on .radio i{width:11px;height:11px;border-radius:50%;background:var(--gold)}
+.order-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.order-line.total{border-bottom:0;font-weight:900;font-size:18px;padding-top:12px}
+/* ---------- my token ---------- */
+.token-card{border:2px solid var(--gold);background:linear-gradient(160deg,#fffdf4,#fff4d2);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
+.token-band{background:var(--grad);color:#fff;padding:20px 22px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;position:relative;overflow:hidden}
+.token-band:before{content:"";position:absolute;inset:0;background:radial-gradient(380px 180px at 95% -30px,rgba(242,201,76,.5),transparent 62%)}
+.token-band>*{position:relative}
+.token-big{font-family:Fraunces,Georgia,serif;font-size:clamp(76px,19vw,124px);line-height:.94;font-weight:900}
+.token-big small{font-size:.42em;color:var(--gold2)}
+.status-chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 14px;font-weight:900;background:#d9f7e3;color:#0f6b3a;font-size:14px}
+.status-chip.called{background:#ffe1e1;color:#b3261e;animation:pulse 1.6s infinite}
+.status-chip.priority{background:#e9defc;color:#4c2f9e;animation:pulse 1.6s infinite}
+.status-chip.done{background:#e8f5e9;color:#0f6b3a}.status-chip.ended{background:#eee;color:#666}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:22px 0 6px;position:relative}
+.timeline:before{content:"";position:absolute;top:16px;left:10%;right:10%;height:3px;border-radius:99px;background:#e7dfc9}
+.step{text-align:center;font-size:11px;font-weight:900;color:var(--muted);position:relative;line-height:1.3}
+.step i{display:grid;place-items:center;width:33px;height:33px;margin:0 auto 6px;border-radius:50%;background:#efe6cf;color:var(--deep);font-style:normal;border:2px solid #fff;position:relative;z-index:1}
+.step.done{color:var(--deep)}.step.done i{background:linear-gradient(145deg,var(--deep2),var(--teal));color:#fff}
+.step.now{color:#7a5b00}.step.now i{background:var(--grad-gold);color:var(--deep);box-shadow:0 0 0 7px rgba(201,162,39,.22)}
+.hold{border-radius:19px;padding:18px;text-align:center;font-weight:800;line-height:1.55;background:#fff3bf;border:1.5px solid #ecd27a;margin-top:16px}
+.hold.called{background:linear-gradient(160deg,#fff0f0,#ffe0e0);border-color:#f0a8a8}
+.hold.priority{background:linear-gradient(160deg,#f3edff,#e6dbff);border-color:#c4aef2}
 .hold.ok{background:#d9f7e3;border-color:#8ce99a}
-.countdown{font-size:42px;line-height:1.1;font-variant-numeric:tabular-nums}
-.token-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-.token-meta div{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}
-.token-meta b{font-size:21px;display:block}.token-meta span{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:900}
+.hold .countdown{font-size:52px;line-height:1.08;font-variant-numeric:tabular-nums;font-weight:900;letter-spacing:1px}
+.hold .countdown.warn{color:var(--amber)}.hold .countdown.danger{color:var(--red)}
+.token-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0}
+.token-meta div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 8px;text-align:center}
+.token-meta b{font-size:22px;display:block;color:var(--deep)}
+.token-meta span{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:900}
+/* ---------- profile ---------- */
+.avatar{width:72px;height:72px;border-radius:24px;background:var(--grad);color:var(--gold2);display:grid;place-items:center;
+ font-family:Fraunces,Georgia,serif;font-size:32px;font-weight:900;box-shadow:var(--shadow-sm)}
 /* ---------- staff ---------- */
+.pin-dots{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
+.pin-dots i{width:15px;height:15px;border-radius:50%;border:2px solid #cbbd97;background:#fff;transition:.15s}
+.pin-dots i.on{background:var(--gold);border-color:var(--gold);transform:scale(1.15)}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:16px auto 0}
+.pinpad button{height:60px;border-radius:17px;border:1.5px solid var(--line);background:#fff;font-size:22px;font-weight:900;color:var(--deep);transition:.13s}
+.pinpad button:hover{border-color:var(--gold);background:#fff8e2}
+.pinpad button:active{transform:scale(.96)}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
 @media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
 .kpi{border-radius:18px;padding:16px;background:linear-gradient(150deg,#fff,#f4ecd9);border:1px solid var(--line)}
-.kpi b{font-size:30px;display:block;line-height:1;color:var(--deep)}
-.kpi span{font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.kpi.hero-kpi{background:linear-gradient(145deg,var(--deep2),var(--deep));color:#fff}.kpi.hero-kpi b{color:var(--gold2)}.kpi.hero-kpi span{color:#cfe0d5}
-.queue-card{border:1px solid var(--line);border-left:7px solid var(--amber);border-radius:17px;padding:15px;background:#fff;margin-bottom:11px}
-.queue-card.called{border-left-color:var(--red);background:#fff7f7}
-.queue-card .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.tag{font-size:12px;font-weight:900;padding:4px 9px;border-radius:999px;background:#fff0c2;color:#7a5b00}
-.tag.called{background:#ffe1e1;color:#b3261e}.tag.in{background:#d9f7e3;color:#137333}
-.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.kpi b{font-size:29px;display:block;line-height:1.05;color:var(--deep);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi.hero-kpi{background:var(--grad);color:#fff;border-color:transparent}
+.kpi.hero-kpi b{color:var(--gold2)}.kpi.hero-kpi span{color:#cfe6da}
+.queue-card{border:1px solid var(--line);border-left:7px solid var(--amber);border-radius:18px;padding:15px;background:#fff;margin-bottom:11px;transition:.18s}
+.queue-card.called{border-left-color:var(--red);background:#fff8f8}
+.queue-card.priority,.queue-card.priority-checked-in{border-left-color:var(--violet);background:#faf7ff}
+.queue-card.checked-in{border-left-color:var(--green);background:#f4fbf5}
+.queue-card .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:#fff0c2;color:#7a5b00;display:inline-flex;gap:4px;align-items:center}
+.tag.called{background:#ffe1e1;color:#b3261e}.tag.priority{background:#e9defc;color:#4c2f9e}.tag.in{background:#d9f7e3;color:#0f6b3a}
+.tag.waiting{background:#eef4ef;color:var(--deep)}
 .kitchen-row,.staff-menu-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .kitchen-row:last-child,.staff-menu-row:last-child{border-bottom:0}
 .grow{flex:1}
-.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;z-index:60;background:var(--deep);color:#fff;
-  padding:14px 18px;border-radius:15px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 28px);text-align:center;font-weight:800}
-.toast.show{opacity:1;transform:translateX(-50%)}
-.hidden{display:none!important}
-.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px;line-height:1.6}
-@media(max-width:640px){.hero-grid{grid-template-columns:1fr 1fr}.hero-in{padding:24px 19px}.card{padding:17px}.token-meta{grid-template-columns:1fr 1fr 1fr}}
+.switch{position:relative;width:54px;height:30px;flex:none;border-radius:999px;border:0;background:#ddd2b8;transition:.18s;padding:0}
+.switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.25);transition:.18s}
+.switch.on{background:var(--green)}.switch.on i{left:27px}
+.switch.soldout.on{background:var(--red)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="topbar-in">
-  <div class="logo"><span class="logo-mark">⏱</span><span>WaitLess<small>Live lunch queue</small></span></div>
-  <div class="top-actions">
-    <span class="pillbtn" aria-live="polite"><span class="live-dot"></span> <span data-i18n="live">LIVE</span></span>
-    <button class="pillbtn" id="langBtn" onclick="toggleLang()">Tanglish</button>
+<header class="topbar"><div class="topbar-in">
+  <button class="brand" data-action="nav" data-view="hotels" aria-label="TokenTable home">
+    <span class="logo-mark" id="brandLogo"></span>
+    <span><span class="bname">Token<em>Table</em></span><small>Skip the queue · by WaitLess</small></span>
+  </button>
+  <nav class="topnav" id="topNav" aria-label="Main"></nav>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center" id="topRight">
+    <span class="pillbtn" aria-live="polite"><span class="live-dot"></span> LIVE</span>
+    <button class="pillbtn" id="langBtn" data-action="lang">Tanglish</button>
   </div>
-</div></div>
+</div></header>
 
-<div class="wrap">
-  <header class="hero"><div class="hero-in">
-    <div class="eyebrow" data-i18n="eyebrow">Skip the queue · Eat on time</div>
-    <h1 id="hotelName">Loading…</h1>
-    <p class="tagline" id="hotelTagline"></p>
-    <div class="area" id="hotelArea"></div>
-    <div class="meter" aria-hidden="true"><i id="crowdMeter" style="width:4%"></i></div>
-    <div class="crowd-line"><span id="crowdText">Checking crowd…</span><span class="muted-w" id="crowdSub"></span></div>
-    <div class="hero-grid">
-      <div class="stat"><b id="statCalling">—</b><span data-i18n="nowCalling">Now calling</span></div>
-      <div class="stat"><b id="statWaiting">0</b><span data-i18n="waiting">Parties waiting</span></div>
-      <div class="stat"><b id="statWait">0m</b><span data-i18n="estWait">Estimated wait</span></div>
-      <div class="stat"><b id="statTurnover">—</b><span data-i18n="turnover">Tables / hour</span></div>
-    </div>
-  </div></header>
+<div class="wrap"><main id="app" aria-live="off"></main>
+<p class="footer" id="appFooter"></p></div>
 
-  <div class="seg viewtabs" role="tablist">
-    <button id="tabCustomer" class="on" onclick="showView('customer')" data-i18n="customer">Customer</button>
-    <button id="tabStaff" onclick="showView('staff')" data-i18n="staff">Hotel Staff</button>
-  </div>
-
-  <!-- ================= CUSTOMER ================= -->
-  <section id="viewCustomer">
-    <div class="card hidden token-card" id="myTokenCard" aria-live="polite"></div>
-
-    <div class="grid two">
-      <div>
-        <div class="card">
-          <h2 data-i18n="fitTitle">Will lunch fit your break?</h2>
-          <p class="sub" data-i18n="fitSub">Pick your break. We add live waiting + eating time.</p>
-          <div class="fit-options" id="fitOptions">
-            <button data-break="45" onclick="setBreak(45)"><b>45</b><span data-i18n="minutes">minutes</span></button>
-            <button data-break="60" class="on" onclick="setBreak(60)"><b>60</b><span data-i18n="minutes">minutes</span></button>
-            <button data-break="75" onclick="setBreak(75)"><b>75</b><span data-i18n="minutes">minutes</span></button>
-          </div>
-          <label for="travelMins" data-i18n="travel">Travel time to hotel (minutes)</label>
-          <input id="travelMins" type="number" min="0" max="120" value="10" oninput="renderFit()">
-          <div class="verdict ok" id="fitVerdict">Checking…</div>
-          <div class="rule" id="holdRule"></div>
-        </div>
-
-        <div class="card" id="bookCard" style="margin-top:18px">
-          <h2 data-i18n="takeToken">Take your token</h2>
-          <p class="sub" data-i18n="takeSub">One active token per mobile. Food is pay-at-hotel — no online payment.</p>
-          <label for="custName" data-i18n="yourName">Your name</label>
-          <input id="custName" autocomplete="name" placeholder="e.g. Srinath">
-          <label for="custMobile" data-i18n="mobile">Mobile number</label>
-          <input id="custMobile" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile">
-          <label for="custParty" data-i18n="party">Party size</label>
-          <select id="custParty"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select>
-          <button class="btn gold wide" id="takeTokenBtn" onclick="takeToken()" style="margin-top:18px" data-i18n="getToken">Get my token →</button>
-          <p class="muted" id="pausedNote"></p>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 data-i18n="menuTitle">Pre-book your food</h2>
-        <p class="sub" data-i18n="menuSub">Kitchen gets a heads-up. Pay at the hotel when you arrive.</p>
-        <div class="menu-tools">
-          <input id="menuSearch" type="search" placeholder="Search meals, biryani, dosa…" oninput="renderMenu()">
-          <div class="chips" id="categoryChips"></div>
-        </div>
-        <div class="menu-grid" id="menuList"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= STAFF ================= -->
-  <section id="viewStaff" class="hidden">
-    <div class="card" id="staffLogin" style="max-width:520px;margin:18px auto">
-      <h2>Staff console</h2>
-      <p class="sub">Enter the staff PIN set in the server environment (<code>STAFF_PIN</code>). Never share it with customers.</p>
-      <label for="staffPin">Staff PIN</label>
-      <input id="staffPin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="if(event.key==='Enter')staffLogin()">
-      <button class="btn gold wide" onclick="staffLogin()" style="margin-top:16px">Open staff console →</button>
-    </div>
-
-    <div id="staffPanel" class="hidden">
-      <div class="card" style="margin-top:18px">
-        <div class="token-top"><div><h2>Today at a glance</h2><p class="sub" style="margin:0">Live queue, kitchen load and revenue heads-up.</p></div>
-        <button class="btn small ghost" onclick="downloadReport()">⬇ Daily report CSV</button></div>
-        <div class="kpis" id="kpis" style="margin-top:16px"></div>
-        <button class="btn gold wide" onclick="nextTable()" style="margin-top:16px;font-size:18px">⏭ Next Table — call front token</button>
-        <div class="row" style="margin-top:11px">
-          <button class="btn small ghost" id="pauseBtn" onclick="togglePause()">Pause booking</button>
-          <button class="btn small danger" onclick="resetDay()">Reset day</button>
-          <button class="btn small ghost" onclick="staffLogout()">Logout</button>
-        </div>
-      </div>
-
-      <div class="grid staff">
-        <div>
-          <div class="card"><h3>🔔 Live queue board</h3><div id="queueList"></div></div>
-          <div class="card" style="margin-top:18px"><h3>👨‍🍳 Kitchen pre-book summary</h3><div id="kitchenList"></div></div>
-        </div>
-        <div>
-          <div class="card">
-            <h3>Add walk-in</h3>
-            <label for="walkName">Name</label><input id="walkName" placeholder="Walk-in name">
-            <div class="row"><div><label for="walkParty">Party</label><input id="walkParty" type="number" min="1" max="20" value="2"></div>
-            <div><label for="walkMobile">Mobile (optional)</label><input id="walkMobile" inputmode="numeric" placeholder="10-digit"></div></div>
-            <button class="btn small" onclick="addWalkin()" style="margin-top:14px">Add walk-in token</button>
-          </div>
-          <div class="card" style="margin-top:18px">
-            <h3>Menu manager</h3><div id="staffMenu"></div>
-            <label for="newItemName">New item</label><input id="newItemName" placeholder="Item name">
-            <div class="row"><div><label for="newItemPrice">Price ₹</label><input id="newItemPrice" type="number" min="0" placeholder="120"></div>
-            <div><label for="newItemCategory">Category</label><input id="newItemCategory" placeholder="Meals"></div></div>
-            <div class="row"><div><label for="newItemType">Type</label><select id="newItemType"><option value="veg">Veg</option><option value="non-veg">Non-veg</option></select></div>
-            <div><label for="newItemPopular">Popular?</label><select id="newItemPopular"><option value="">No</option><option value="1">⭐ Bestseller</option></select></div></div>
-            <button class="btn small" onclick="addMenuItem()" style="margin-top:14px">Add menu item</button>
-          </div>
-          <div class="card" style="margin-top:18px">
-            <h3>Hotel settings</h3>
-            <label for="setHotelName">Hotel name</label><input id="setHotelName">
-            <label for="setArea">Area</label><input id="setArea">
-            <label for="setTagline">Tagline</label><input id="setTagline">
-            <div class="row"><div><label for="setAvg">Mins / table</label><input id="setAvg" type="number" min="1" max="120"></div>
-            <div><label for="setEating">Eating mins</label><input id="setEating" type="number" min="5" max="120"></div>
-            <div><label for="setTables">Tables</label><input id="setTables" type="number" min="1" max="500"></div></div>
-            <button class="btn small" onclick="saveSettings()" style="margin-top:14px">Save settings</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <p class="footer">WaitLess · Live one-hotel MVP · Pay at hotel · 5-minute hold starts only when your token is called.</p>
-</div>
-
-<div class="cartbar" id="cartBar">
-  <div class="grow"><b id="cartSummary">0 items · ₹0</b><br><span data-i18n="payAtHotel">Pre-book total · pay at hotel</span></div>
-  <button class="btn gold" onclick="document.getElementById('bookCard').scrollIntoView({behavior:'smooth'})" data-i18n="takeTokenShort">Take token</button>
+<nav class="bottomnav hidden" id="bottomNav" aria-label="Main"></nav>
+<div class="cartbar" id="cartBar"></div>
+<div class="sheet-back" id="sheetBack" role="dialog" aria-modal="true" aria-label="Payment">
+  <div class="sheet" id="sheet"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 'use strict';
+/* ============================== TokenTable v3.0.0 (by WaitLess) ============================== */
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
-let state=null, staffState=null, cart={}, myToken=null, prevStatus=null;
-let category='All', breakMins=60, lang=localStorage.getItem('wl_lang')||'en';
-let myId=localStorage.getItem('wl_token_id'), mySecret=localStorage.getItem('wl_token_secret');
-let staffPin=sessionStorage.getItem('wl_staff_pin')||'';
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const SEED_HOTELS=[
+ {id:'sai-veg-mess',name:'Sai Veg Mess',area:'T. Nagar'},
+ {id:'annachi-biryani',name:'Annachi Biryani House',area:'Anna Nagar'},
+ {id:'marina-meals',name:'Marina Meals',area:'Mylapore'},
+ {id:'kora-food-street',name:'Kora Food Street',area:'Velachery'}
+];
 
+/* ---------------- i18n (English / Tanglish) ---------------- */
 const I18N={
- en:{live:'LIVE',eyebrow:'Skip the queue · Eat on time',nowCalling:'Now calling',waiting:'Parties waiting',estWait:'Estimated wait',turnover:'Tables / hour',
- customer:'Customer',staff:'Hotel Staff',fitTitle:'Will lunch fit your break?',fitSub:'Pick your break. We add live waiting + eating time.',minutes:'minutes',
- travel:'Travel time to hotel (minutes)',takeToken:'Take your token',takeSub:'One active token per mobile. Food is pay-at-hotel — no online payment.',
- yourName:'Your name',mobile:'Mobile number',party:'Party size',getToken:'Get my token →',menuTitle:'Pre-book your food',
- menuSub:'Kitchen gets a heads-up. Pay at the hotel when you arrive.',payAtHotel:'Pre-book total · pay at hotel',takeTokenShort:'Take token'},
- ta:{live:'LIVE',eyebrow:'Queue-la nikka venaam · Time-ku saapdunga',nowCalling:'Ippo call panradhu',waiting:'Wait panra parties',estWait:'Wait time approx',turnover:'Tables / hour',
- customer:'Customer',staff:'Hotel Staff',fitTitle:'Lunch break-kulla mudiyuma?',fitSub:'Break time select pannunga. Live wait + saapda time add panni sollum.',minutes:'minutes',
- travel:'Hotel-ku vara time (minutes)',takeToken:'Token edunga',takeSub:'Oru mobile-ku oru active token. Food-ku hotel-la pay pannunga — online payment illa.',
- yourName:'Unga peru',mobile:'Mobile number',party:'Evlo peru',getToken:'En token kodu →',menuTitle:'Food pre-book pannunga',
- menuSub:'Kitchen-ku munnaadiye theriyum. Vandha apram hotel-la pay pannunga.',payAtHotel:'Pre-book total · hotel-la pay',takeTokenShort:'Token edu'}
+ en:{hotels:'Hotels',myToken:'My Token',profile:'Profile',staff:'Staff',tagline:'Skip the queue. Save your lunch.',
+  hello:'Vanakkam',homeSub:'Check live crowd, take a token, reach when your table is ready.',
+  searchHotels:'Search hotel, area, biryani, meals…',all:'All',lessCrowd:'Less crowd',veg:'Veg',biryani:'Biryani',meals:'Meals',nearMe:'Near me',
+  sortCrowd:'Sort: Less crowd',sortWait:'Sort: Fastest wait',sortRating:'Sort: Rating',sortDist:'Sort: Distance',
+  waiting:'Waiting',nowCalling:'Now calling',estWait:'Est. wait',parties:'parties',paused:'Booking paused',
+  login:'Login',register:'Register',yourName:'Your name',mobile:'Mobile number',password:'Password',
+  loginBtn:'Login & see hotels',registerBtn:'Create account',staffEntry:'Hotel staff? Login with PIN',
+  tokenOnly:'Token only — Free',payPrebook:'Pay & Pre-book',testPay:'Test payment',partySize:'Party size',
+  imHere:"I'm here — Check in",cancelToken:'Cancel token',browseHotels:'Browse hotels',logout:'Logout',
+  menu:'Menu',searchMenu:'Search meals, biryani, dosa…',soldOut:'Sold out',bestseller:'Bestseller',
+  fitTitle:'Will lunch fit your break?',minutes:'minutes',travel:'Travel time to hotel (minutes)',
+  howTitle:'How TokenTable works',notifyMe:'Notify me when called',alertsOn:'Alerts on',share:'Share / copy status',
+  back:'Back to hotels',free:'Free',priority:'Priority',checkedIn:'Checked in',seated:'Seated',waitingSt:'Waiting',calledSt:'Called'},
+ ta:{hotels:'Hotels',myToken:'En Token',profile:'Profile',staff:'Staff',tagline:'Queue-la nikka venaam. Lunch time save pannunga.',
+  hello:'Vanakkam',homeSub:'Live crowd check pannunga, token edunga, table ready aagum bodhu vaanga.',
+  searchHotels:'Hotel, area, biryani, meals thedunga…',all:'Ellame',lessCrowd:'Crowd kammi',veg:'Veg',biryani:'Biryani',meals:'Meals',nearMe:'Pakkathula',
+  sortCrowd:'Sort: Crowd kammi',sortWait:'Sort: Seekiram wait',sortRating:'Sort: Rating',sortDist:'Sort: Distance',
+  waiting:'Wait panranga',nowCalling:'Ippo call',estWait:'Wait approx',parties:'parties',paused:'Booking pause',
+  login:'Login',register:'Register',yourName:'Unga peru',mobile:'Mobile number',password:'Password',
+  loginBtn:'Login panni hotels paarunga',registerBtn:'Account create pannunga',staffEntry:'Hotel staff-a? PIN vachu login pannunga',
+  tokenOnly:'Token mattum — Free',payPrebook:'Pay panni Pre-book',testPay:'Test payment',partySize:'Evlo peru',
+  imHere:'Naan vandhuten — Check in',cancelToken:'Token cancel pannu',browseHotels:'Hotels paarunga',logout:'Logout',
+  menu:'Menu',searchMenu:'Meals, biryani, dosa thedunga…',soldOut:'Sold out',bestseller:'Bestseller',
+  fitTitle:'Lunch break-kulla mudiyuma?',minutes:'minutes',travel:'Hotel-ku vara time (minutes)',
+  howTitle:'TokenTable eppadi work aagum',notifyMe:'Call pannum bodhu notify pannu',alertsOn:'Alerts on',share:'Share / copy status',
+  back:'Hotels-ku thirumba',free:'Free',priority:'Priority',checkedIn:'Check-in aachu',seated:'Table kedachiduchu',waitingSt:'Waiting',calledSt:'Call pannitaanga'}
 };
+let lang=localStorage.getItem('tokentable_lang')||localStorage.getItem('wl_lang')||'en';
 const L=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
-function applyLang(){
-  document.documentElement.lang=lang==='ta'?'ta':'en';
-  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=L(el.dataset.i18n)});
-  $('langBtn').textContent=lang==='ta'?'English':'Tanglish';
-  $('menuSearch').placeholder=lang==='ta'?'Meals, biryani, dosa thedunga…':'Search meals, biryani, dosa…';
-}
-function toggleLang(){lang=lang==='ta'?'en':'ta';localStorage.setItem('wl_lang',lang);applyLang();renderAll()}
 
-let toastTimer;
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3800)}
-async function api(path,opts={}){
-  const r=await fetch(path,{headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});
-  const data=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(data.error||('Error '+r.status));
-  return data;
+/* ---------------- inline SVG icons (no emoji) ---------------- */
+const ICON_PATHS={
+ home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+ ticket:'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v2M14 11v2M14 16v2" stroke-dasharray="1 3"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>',
+ briefcase:'<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v1.5M3 13h18"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>',
+ users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c.9-3.4 3.2-5 6-5s5.1 1.6 6 5M16 5.4a3.5 3.5 0 0 1 0 6.2M17.8 15.3c1.7.7 2.8 2.2 3.4 4.7"/>',
+ star:'<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+ pin:'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.8"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L21 21"/>',
+ flame:'<path d="M12 3c1 3.2-.6 5-2.2 6.7C8.3 11.3 7 12.8 7 15a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.8-4.5-.4 1-1 1.7-2 2.2.3-3.2-.2-6.6-1.2-9.7z"/>',
+ check:'<path d="M4.5 12.5l5 5L19.5 7"/>',
+ bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 3.2H4.4z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+ share:'<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/>',
+ logout:'<path d="M14 4h-7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7M10 12h10M17 8.5L20.5 12 17 15.5"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+ utensils:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17.5 3c-1.8 1.6-2.6 4-2.6 6.5 0 2 .9 3.5 2.6 3.5V21M17.5 3v10"/>',
+ card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M6.5 15h4"/>',
+ phone:'<rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M11 18.4h2"/>',
+ shield:'<path d="M12 3l7 2.6v5.6c0 4.6-3 7.8-7 9.8-4-2-7-5.2-7-9.8V5.6z"/><path d="M9 11.8l2.2 2.2L15.4 9.6"/>',
+ zap:'<path d="M13 2.5L4.5 13.5H11L9.8 21.5 18.5 10H12z"/>',
+ leaf:'<path d="M5 19C5 11 10 5.5 19 4.5c-.6 9.4-5.4 14.5-12.5 14.5M5 19c2.5-5 6-8.5 10.5-10.5"/>',
+ bowl:'<path d="M4 12h16a8 8 0 0 1-16 0zM8 8.5c0-1.8 1.6-1.8 1.6-3.6M13 8.5c0-1.8 1.6-1.8 1.6-3.6"/>',
+ crown:'<path d="M4 18h16M4.5 18L3.6 8.5 9 12l3-6.5L15 12l5.4-3.5L19.5 18z"/>',
+ download:'<path d="M12 4v11M7 11l5 5 5-5M4.5 20h15"/>',
+ pause:'<path d="M9 5v14M15 5v14"/>',
+ play:'<path d="M7 4.8L19 12 7 19.2z"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5v4h-4"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ minus:'<path d="M5 12h14"/>',
+ arrowR:'<path d="M4 12h15M14 6.5L19.5 12 14 17.5"/>',
+ arrowL:'<path d="M20 12H5M10 6.5L4.5 12 10 17.5"/>',
+ calendar:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ wallet:'<path d="M4 7a2.5 2.5 0 0 1 2.5-2.5H19V7M4 7v10a2.5 2.5 0 0 0 2.5 2.5H20a1 1 0 0 0 1-1V8.5a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 5"/>',
+ globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z"/>'
+};
+function icon(name,size){
+ const p=ICON_PATHS[name]||ICON_PATHS.utensils;const s=size||20;
+ return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 }
-function showView(v){
-  $('viewCustomer').classList.toggle('hidden',v!=='customer');
-  $('viewStaff').classList.toggle('hidden',v!=='staff');
-  $('tabCustomer').classList.toggle('on',v==='customer');
-  $('tabStaff').classList.toggle('on',v==='staff');
-  $('cartBar').classList.toggle('show',v==='customer'&&cartCount()>0);
-  if(v==='staff'&&staffPin) loadStaff();
+/* Premium TokenTable logo: rounded ticket, bold T, clock arc, plate/fork cue */
+function logoSvg(size){
+ const s=size||36;
+ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 64 64" role="img" aria-label="TokenTable logo">'
+ +'<defs><linearGradient id="ttg'+s+'" x1="0" y1="0" x2="1" y2="1">'
+ +'<stop offset="0" stop-color="#0a5c46"/><stop offset=".55" stop-color="#0e7c66"/><stop offset="1" stop-color="#14a085"/></linearGradient></defs>'
+ +'<path d="M9 15a6 6 0 0 1 6-6h34a6 6 0 0 1 6 6v7a7 7 0 0 0 0 14v13a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6V36a7 7 0 0 0 0-14z" fill="url(#ttg'+s+')" stroke="#f2c94c" stroke-width="1.6"/>'
+ +'<path d="M19 21h26M32 21v23" stroke="#f6d873" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M46.5 12.5A18 18 0 0 1 54 24" fill="none" stroke="#f2c94c" stroke-width="3.6" stroke-linecap="round"/>'
+ +'<circle cx="55" cy="25" r="2.4" fill="#f2c94c"/>'
+ +'<path d="M15 50.5h9" stroke="rgba(255,255,255,.85)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>'
+ +'<circle cx="48" cy="49" r="4.6" fill="none" stroke="#f2c94c" stroke-width="2.4"/><circle cx="48" cy="49" r="1.5" fill="#f2c94c"/>'
+ +'</svg>';
+}
+$('brandLogo').innerHTML=logoSvg(36);
+
+/* ---------------- app state ---------------- */
+const S={
+ view:'boot',            // boot|auth|hotels|detail|token|profile|staff
+ customer:null, customerToken:localStorage.getItem('waitless_customer_token')||'',
+ staffToken:localStorage.getItem('waitless_staff_token')||'', staffHotel:null, staffMaster:false,
+ hotels:[], hotelsLoaded:false, hotel:null,          // detail hotel (with menu)
+ search:'', filter:'all', sort:'crowd',
+ cart:{}, cartHotelId:null, partySize:2, menuSearch:'', menuCat:'All',
+ breakMins:60, travelMins:10,
+ myToken:null, prevTokenStatus:null,
+ authTab:'login', authBusy:false,
+ staffState:null, staffLoginHotelId:SEED_HOTELS[0].id, staffPinEntry:'',
+ payMethod:'test-upi', busy:false
+};
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3900);}
+
+/* ---------------- API ---------------- */
+async function api(path,opts){
+ opts=opts||{};
+ const headers={'Content-Type':'application/json'};
+ if(opts.auth==='customer'&&S.customerToken)headers.Authorization='Bearer '+S.customerToken;
+ if(opts.auth==='staff'&&S.staffToken)headers.Authorization='Bearer '+S.staffToken;
+ let r;
+ try{r=await fetch(path,{method:opts.method||'GET',headers:headers,body:opts.body?JSON.stringify(opts.body):undefined});}
+ catch(e){const err=new Error('Network error — check your connection and try again.');err.network=true;throw err;}
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok){const err=new Error(data.error||data.message||('Request failed ('+r.status+')'));err.status=r.status;err.data=data;throw err;}
+ return data;
+}
+function handleCustomer401(e){
+ if(e&&e.status===401){S.customer=null;S.customerToken='';localStorage.removeItem('waitless_customer_token');
+  if(S.view!=='staff'){S.view='auth';render();toast('Session expired — please login again.');}return true;}
+ return false;
+}
+function handleStaff401(e){
+ if(e&&e.status===401){S.staffToken='';S.staffState=null;S.staffHotel=null;localStorage.removeItem('waitless_staff_token');
+  if(S.view==='staff')render();toast('Staff session expired — login with PIN again.');return true;}
+ return false;
 }
 
-/* ------------------------------------------------------------ customer */
-async function loadState(){
-  try{ state=await api('/api/state'); renderAll(); }
-  catch(e){ $('crowdText').textContent=lang==='ta'?'Server connect aagala':'Cannot connect to server'; }
+/* ---------------- crowd / gradient helpers ---------------- */
+function crowdLevel(h){
+ const c=(h&&h.crowd)||{};
+ let lv=String(c.level||h.crowdOverride||'').toLowerCase();
+ if(lv==='green'||lv==='low'||lv==='less-crowd')lv='less';
+ if(lv==='yellow'||lv==='medium')lv='moderate';
+ if(lv==='orange'||lv==='high')lv='busy';
+ if(lv==='red'||lv==='very-high')lv='full';
+ if(['less','moderate','busy','full'].indexOf(lv)>=0)return lv;
+ const w=Number(c.waiting||0);
+ return w<=2?'less':w<=5?'moderate':w<=9?'busy':'full';
 }
-function renderAll(){ if(!state)return; renderHero(); renderFit(); renderMenu(); }
-function renderHero(){
-  $('hotelName').textContent=state.hotel.name;
-  document.title='WaitLess — '+state.hotel.name;
-  $('hotelTagline').textContent=state.hotel.tagline||'';
-  $('hotelArea').textContent='📍 '+(state.hotel.area||'');
-  $('crowdMeter').style.width=Math.max(4,state.crowdScore)+'%';
-  $('crowdText').textContent=state.bookingPaused
-    ?(lang==='ta'?'⏸ Booking pause pannirukaanga':'⏸ Booking paused by hotel')
-    :state.crowd==='green'?(lang==='ta'?'🟢 Crowd kammi — nalla time':'🟢 Less crowd — good time')
-    :state.crowd==='yellow'?(lang==='ta'?'🟡 Medium crowd':'🟡 Medium crowd')
-    :(lang==='ta'?'🔴 Crowd adhigam':'🔴 High crowd');
-  $('crowdSub').textContent=state.waitingCount+' waiting'+(state.nowCalling?' · calling #'+state.nowCalling:'')+' · kitchen items pending: '+state.kitchenItemsPending;
-  $('statCalling').textContent=state.nowCalling?'#'+state.nowCalling:'—';
-  $('statWaiting').textContent=state.waitingCount;
-  $('statWait').textContent=state.estWaitMins+'m';
-  $('statTurnover').textContent='≈'+state.turnoverPerHour;
-  $('pausedNote').textContent=state.bookingPaused?(lang==='ta'?'Hotel ippo token booking pause pannirukku.':'Token booking is paused by the hotel right now.'):'';
-  $('takeTokenBtn').disabled=state.bookingPaused;
-  $('holdRule').innerHTML=lang==='ta'
-    ?'<b>5-minute rule:</b> hold <b>unga token call panna mattum</b> start aagum. Token 9 mudinju → token 10 call panna → appodhaan token 10-ku 5 minutes. Queue-la wait pannum bodhu countdown-um illa, auto-cancel-um illa.'
-    :'<b>5-minute rule:</b> the hold starts <b>only when your token is called</b>. Token 9 completes → token 10 is called → then token 10 gets 5 minutes. While waiting: no countdown, no auto-cancel.';
+function crowdLabel(h){
+ const c=(h&&h.crowd)||{};
+ if(c.label)return String(c.label);
+ return {less:'Less crowd',moderate:'Moderate crowd',busy:'Busy',full:'Full — long wait'}[crowdLevel(h)];
 }
-function setBreak(m){breakMins=m;document.querySelectorAll('#fitOptions button').forEach(b=>b.classList.toggle('on',Number(b.dataset.break)===m));renderFit()}
-function renderFit(){
-  if(!state)return;
-  const travel=Math.max(0,Math.min(120,Number($('travelMins').value)||0));
-  const total=travel+state.estWaitMins+state.eatingMins;
-  const spare=breakMins-total;
-  const box=$('fitVerdict');
-  box.className='verdict '+(spare>=10?'ok':spare>=0?'tight':'no');
-  const leaveIn=Math.max(0,state.estWaitMins-travel);
-  box.innerHTML=(spare>=0
-    ?(lang==='ta'?`✅ <b>${breakMins} min break-kulla mudiyum.</b> Travel ${travel}m + wait ${state.estWaitMins}m + saapda ${state.eatingMins}m = <b>${total}m</b> (${spare}m spare).`
-                :`✅ <b>Fits your ${breakMins}-minute break.</b> Travel ${travel}m + wait ${state.estWaitMins}m + eating ${state.eatingMins}m = <b>${total}m</b> (${spare}m spare).`)
-    :(lang==='ta'?`⚠️ <b>${breakMins} min break-ku tight.</b> Total ${total}m varum (${Math.abs(spare)}m over). Token ippove edutha wait kammi aagum.`
-                :`⚠️ <b>Tight for a ${breakMins}-minute break.</b> Total ≈ ${total}m (${Math.abs(spare)}m over). Taking a token now locks your place.`))
-    +`<br><span class="muted">${lang==='ta'?'Leave guidance':'Leave guidance'}: ${leaveIn>0?`≈ ${leaveIn} min-la kelambunga`:'ippove kelambunga / leave now'}.</span>`;
+function crowdPct(h){
+ const c=(h&&h.crowd)||{};const w=Number(c.waiting||0);
+ const base={less:22,moderate:48,busy:74,full:95}[crowdLevel(h)];
+ return clamp(Math.max(base,Math.min(97,w*9)),5,97);
 }
-function cartCount(){return Object.values(cart).reduce((s,q)=>s+q,0)}
-function cartTotal(){return state?state.menu.reduce((s,m)=>s+m.price*(cart[m.id]||0),0):0}
-function setCategory(c){category=c;renderMenu()}
-function renderMenu(){
-  if(!state)return;
-  const cats=['All',...state.categories];
-  if(!cats.includes(category))category='All';
-  $('categoryChips').innerHTML=cats.map(c=>`<button class="chip ${c===category?'on':''}" onclick="setCategory('${esc(c).replace(/'/g,"\\'")}')">${esc(c)}</button>`).join('');
-  const q=($('menuSearch').value||'').trim().toLowerCase();
-  const items=state.menu.filter(m=>(category==='All'||m.category===category)&&(!q||(m.name+' '+(m.description||'')+' '+m.category).toLowerCase().includes(q)));
-  $('menuList').innerHTML=items.length?items.map(m=>`
-    <article class="dish ${m.available?'':'soldout'}">
-      <div class="badges">
-        <span class="badge ${m.type==='non-veg'?'non-veg':'veg'}">${m.type==='non-veg'?'🔴 Non-veg':'🟢 Veg'}</span>
-        <span class="badge">${esc(m.category||'Menu')}</span>
-        ${m.popular?'<span class="badge pop">⭐ Bestseller</span>':''}
-        ${m.available?'':'<span class="badge sold">Sold out</span>'}
-      </div>
-      <h4>${esc(m.name)}</h4><p>${esc(m.description||'Fresh from the kitchen.')} · ⏱ ${m.prepMins||10} min</p>
-      <div class="dish-foot"><span class="price">${money(m.price)}</span>
-        <div class="qty" aria-label="Quantity for ${esc(m.name)}">
-          <button onclick="changeQty('${m.id}',-1)" ${m.available?'':'disabled'} aria-label="Remove one">−</button>
-          <b>${cart[m.id]||0}</b>
-          <button onclick="changeQty('${m.id}',1)" ${m.available?'':'disabled'} aria-label="Add one">+</button>
-        </div></div>
-    </article>`).join('')
-    :`<div class="empty">🍽️<br><b>${lang==='ta'?'Item kedakala':'No dishes found'}</b><br>${lang==='ta'?'Vera search / category try pannunga.':'Try another search or category.'}</div>`;
-  const n=cartCount();
-  $('cartSummary').textContent=n+(n===1?' item':' items')+' · '+money(cartTotal());
-  $('cartBar').classList.toggle('show',n>0&&!$('viewCustomer').classList.contains('hidden'));
+const GRADIENTS=[
+ 'linear-gradient(125deg,#07392c,#0b5c46 55%,#14a085)',
+ 'linear-gradient(125deg,#5c2e07,#9a4a00 52%,#e8590c)',
+ 'linear-gradient(125deg,#123a5c,#14608c 55%,#1d9db5)',
+ 'linear-gradient(125deg,#4a1d5c,#7b3f9e 55%,#c2547a)',
+ 'linear-gradient(125deg,#5c4a07,#9a7b00 52%,#c9a227)',
+ 'linear-gradient(125deg,#5c0f1e,#9e2545 55%,#e8597a)'
+];
+function hotelGradient(h){
+ const g=h&&h.gradient;
+ if(typeof g==='string'&&g.trim()){
+  if(/gradient\(/.test(g))return g.replace(/[<>"';{}]/g,'');
+  if(/^#?[0-9a-fA-F]{3,8}$/.test(g.trim()))return 'linear-gradient(125deg,'+(g[0]==='#'?g:'#'+g)+',#0b5c46)';
+  const named={green:0,emerald:0,teal:0,orange:1,saffron:1,blue:2,marine:2,purple:3,violet:3,gold:4,red:5,rose:5};
+  if(named[g.toLowerCase()]!=null)return GRADIENTS[named[g.toLowerCase()]];
+ }
+ let hash=0;const id=String((h&&h.id)||(h&&h.name)||'hotel');
+ for(let i=0;i<id.length;i++)hash=(hash*31+id.charCodeAt(i))>>>0;
+ return GRADIENTS[hash%GRADIENTS.length];
 }
-function changeQty(id,d){cart[id]=Math.max(0,Math.min(20,(cart[id]||0)+d));if(!cart[id])delete cart[id];renderMenu()}
-async function takeToken(){
-  const btn=$('takeTokenBtn');btn.disabled=true;
+function hotelIcon(h){
+ const raw=String((h&&h.icon)||'').toLowerCase();
+ const map={leaf:'leaf',veg:'leaf',biryani:'flame',flame:'flame',meals:'bowl',bowl:'bowl',crown:'crown',star:'star',utensils:'utensils',food:'utensils',ticket:'ticket'};
+ for(const k in map)if(raw.indexOf(k)>=0)return map[k];
+ const cu=String((h&&h.cuisine)||'').toLowerCase();
+ if(cu.indexOf('biryani')>=0)return 'flame';
+ if(cu.indexOf('veg')>=0)return 'leaf';
+ if(cu.indexOf('meal')>=0)return 'bowl';
+ return 'utensils';
+}
+function fmtTime(t){return t?String(t):'';}
+function timingsText(h){
+ const parts=[];
+ if(h.lunchTimings)parts.push(String(h.lunchTimings));
+ if(h.openTime||h.closeTime)parts.push((h.openTime||'')+(h.openTime&&h.closeTime?' – ':'')+(h.closeTime||''));
+ return parts.join(' · ');
+}
+
+/* ---------------- navigation / shell ---------------- */
+const NAV=[
+ {view:'hotels',icon:'home',key:'hotels'},
+ {view:'token',icon:'ticket',key:'myToken'},
+ {view:'profile',icon:'user',key:'profile'},
+ {view:'staff',icon:'briefcase',key:'staff'}
+];
+function navActive(v){
+ if(v==='hotels')return S.view==='hotels'||S.view==='detail';
+ return S.view===v;
+}
+function renderNav(){
+ const show=!!(S.customer||S.staffToken)&&S.view!=='auth'&&S.view!=='boot';
+ const hasActiveToken=S.myToken&&['waiting','called','priority','checked-in','priority-checked-in'].indexOf(S.myToken.status)>=0;
+ const html=NAV.map(n=>'<button data-action="nav" data-view="'+n.view+'" class="'+(navActive(n.view)?'on':'')+'" aria-label="'+esc(L(n.key))+'">'
+   +icon(n.icon,21)+'<span>'+esc(L(n.key))+'</span>'
+   +(n.view==='token'&&hasActiveToken?'<span class="dot" aria-hidden="true"></span>':'')+'</button>').join('');
+ const bn=$('bottomNav');bn.innerHTML=html;bn.classList.toggle('hidden',!show);
+ const tn=$('topNav');tn.innerHTML=show?html:'';tn.style.display=show?'':'none';
+ $('langBtn').textContent=lang==='ta'?'English':'Tanglish';
+ $('appFooter').innerHTML='<b>TokenTable</b> · '+esc(L('tagline'))+'<br>by WaitLess · v3.0.0 · Test payments only — no real money is charged.';
+}
+function go(view){S.view=view;window.scrollTo({top:0,behavior:'smooth'});render();tickCountdowns();
+ if(view==='hotels')loadHotels(false);
+ if(view==='token')loadMyToken(false);
+ if(view==='staff'&&S.staffToken)loadStaff(false);
+}
+function render(){
+ $('app').classList.toggle('no-anim',!!S._pollRender);
+ renderNav();renderCartBar();
+ const app=$('app');
+ if(S.view==='boot'){app.innerHTML='<div class="view" style="margin-top:26px"><div class="skel" style="min-height:280px"></div><div class="skel" style="margin-top:16px"></div></div>';return;}
+ if(S.view==='auth'){app.innerHTML=authHtml();bindAuth();return;}
+ if(S.view==='hotels'){app.innerHTML=hotelsHtml();return;}
+ if(S.view==='detail'){app.innerHTML=detailHtml();return;}
+ if(S.view==='token'){app.innerHTML=tokenHtml();return;}
+ if(S.view==='profile'){app.innerHTML=profileHtml();return;}
+ if(S.view==='staff'){app.innerHTML=staffHtml();return;}
+}
+/* Preserve form values + focus across polling re-renders (no flicker animation) */
+function renderKeepFocus(){
+ const a=document.activeElement;
+ const typing=a&&a.id&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.closest('#app');
+ const saved={};
+ if(typing)document.querySelectorAll('#app input[id],#app select[id],#app textarea[id]')
+  .forEach(el=>{saved[el.id]=el.value;});
+ const id=typing?a.id:null,start=typing?a.selectionStart:null;
+ S._pollRender=true;render();S._pollRender=false;
+ if(typing){
+  Object.keys(saved).forEach(k=>{const el=$(k);if(el)el.value=saved[k];});
+  const el=$(id);
+  if(el){el.focus({preventScroll:true});try{el.setSelectionRange(start,start);}catch(e){}}
+ }
+ tickCountdowns();
+}
+
+/* ---------------- auth ---------------- */
+function authHtml(){
+ const login=S.authTab==='login';
+ return '<section class="view">'
+ +'<div class="splash"><div class="splash-in">'
+ +'<div class="logo-big">'+logoSvg(66)+'</div>'
+ +'<h1>Token<em>Table</em></h1>'
+ +'<p class="tag">'+esc(L('tagline'))+'</p>'
+ +'<div class="by">by WaitLess</div>'
+ +'<div class="splash-feats">'
+ +'<div><span class="fic">'+icon('users',20)+'</span><div><b>Live crowd first</b><span>See every hotel queue &amp; wait time before you leave.</span></div></div>'
+ +'<div><span class="fic">'+icon('ticket',20)+'</span><div><b>Free token, 10-min hold</b><span>Token-only is free. Hold starts only when called.</span></div></div>'
+ +'<div><span class="fic">'+icon('crown',20)+'</span><div><b>Paid pre-book priority</b><span>Pre-book food (test payment) for a 30-min priority hold.</span></div></div>'
+ +'</div></div></div>'
+ +'<div class="card auth-card">'
+ +'<div class="seg" role="tablist" aria-label="Login or register">'
+ +'<button role="tab" aria-selected="'+login+'" class="'+(login?'on':'')+'" data-action="auth-tab" data-tab="login">'+esc(L('login'))+'</button>'
+ +'<button role="tab" aria-selected="'+(!login)+'" class="'+(!login?'on':'')+'" data-action="auth-tab" data-tab="register">'+esc(L('register'))+'</button></div>'
+ +'<div id="authError" style="margin-top:14px"></div>'
+ +'<form id="authForm" novalidate>'
+ +(!login?'<label for="authName">'+esc(L('yourName'))+'</label><input id="authName" autocomplete="name" placeholder="e.g. Srinath"><div class="field-err" id="errName"></div>':'')
+ +'<label for="authMobile">'+esc(L('mobile'))+'</label><input id="authMobile" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number"><div class="field-err" id="errMobile"></div>'
+ +'<label for="authPassword">'+esc(L('password'))+'</label><input id="authPassword" type="password" autocomplete="'+(login?'current-password':'new-password')+'" placeholder="'+(login?'Your password':'Minimum 6 characters')+'"><div class="field-err" id="errPassword"></div>'
+ +'<button class="btn gold wide big" type="submit" id="authSubmit" style="margin-top:20px" '+(S.authBusy?'disabled':'')+'>'
+ +(S.authBusy?'Please wait…':esc(login?L('loginBtn'):L('registerBtn')))+' '+icon('arrowR',19)+'</button>'
+ +'</form>'
+ +'<button class="staff-entry" data-action="nav" data-view="staff">'+icon('briefcase',18)+' '+esc(L('staffEntry'))+'</button>'
+ +'<p class="muted" style="text-align:center;margin:6px 0 0">Food pre-booking uses <b>test payment</b> — no real money, no card details collected.</p>'
+ +'</div></section>';
+}
+function fieldError(id,msg){const e=$(id);if(!e)return;e.textContent=msg||'';e.classList.toggle('show',!!msg);
+ const input=e.previousElementSibling;if(input&&input.tagName==='INPUT')input.classList.toggle('err',!!msg);}
+function normalizeMobile(v){let d=String(v||'').replace(/\D/g,'');if(d.length===12&&d.indexOf('91')===0)d=d.slice(2);if(d.length===11&&d[0]==='0')d=d.slice(1);return d;}
+function bindAuth(){
+ const f=$('authForm');if(!f)return;
+ f.addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  if(S.authBusy)return;
+  const login=S.authTab==='login';
+  const name=login?'':($('authName').value||'').trim();
+  const mobile=normalizeMobile($('authMobile').value);
+  const password=$('authPassword').value||'';
+  let ok=true;
+  if(!login){const bad=name.length<2;fieldError('errName',bad?'Please enter your name (at least 2 characters).':'');if(bad)ok=false;}
+  const badMobile=!/^[6-9]\d{9}$/.test(mobile);
+  fieldError('errMobile',badMobile?'Enter a valid 10-digit Indian mobile number.':'');if(badMobile)ok=false;
+  const badPw=password.length<6;
+  fieldError('errPassword',badPw?'Password must be at least 6 characters.':'');if(badPw)ok=false;
+  if(!ok)return;
+  S.authBusy=true;render();
   try{
-    const items=Object.entries(cart).filter(([,q])=>q>0).map(([id,qty])=>({id,qty}));
-    const data=await api('/api/tokens',{method:'POST',body:JSON.stringify({
-      name:$('custName').value,mobile:$('custMobile').value,party:Number($('custParty').value),items})});
-    myId=data.token.id;mySecret=data.secret;myToken=data.token;prevStatus=data.token.status;
-    localStorage.setItem('wl_token_id',myId);localStorage.setItem('wl_token_secret',mySecret);
-    cart={};state=data.state||state;
-    toast(lang==='ta'?'Token '+myId+' ready! 🎉':'Token '+myId+' ready! 🎉');
-    renderAll();renderMyToken();
-    $('myTokenCard').scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(e){toast(e.message)}
-  finally{btn.disabled=!!(state&&state.bookingPaused)}
+   const data=await api(login?'/api/auth/login':'/api/auth/register',
+    {method:'POST',body:login?{mobile:mobile,password:password}:{name:name,mobile:mobile,password:password}});
+   S.customerToken=data.token;localStorage.setItem('waitless_customer_token',data.token);
+   S.customer=data.customer||{name:name,mobile:mobile};
+   S.authBusy=false;
+   toast((lang==='ta'?'Vanakkam, ':'Welcome, ')+(S.customer.name||'')+'!');
+   go('hotels');loadMyToken(false);
+  }catch(e){
+   S.authBusy=false;render();
+   const box=$('authError');
+   if(box)box.innerHTML='<div class="alert err" role="alert">'+esc(e.message)+'</div>';
+   /* restore typed mobile */
+   const m=$('authMobile');if(m)m.value=mobile;
+   const n=$('authName');if(n&&name)n.value=name;
+  }
+ });
 }
-async function loadMyToken(){
-  if(!myId||!mySecret){$('myTokenCard').classList.add('hidden');return}
-  try{
-    const data=await api('/api/tokens/'+myId,{headers:{'x-token-secret':mySecret}});
-    if(prevStatus==='waiting'&&data.token.status==='called') notifyCalled(data.token);
-    prevStatus=data.token.status;myToken=data.token;
-    if(data.state){state=data.state;renderAll()}
-    renderMyToken();
-  }catch(e){/* token may belong to a reset day; keep card hidden until fresh token */}
+
+/* ---------------- hotels home ---------------- */
+async function loadHotels(silent){
+ if(!S.customerToken)return;
+ try{
+  const data=await api('/api/hotels',{auth:'customer'});
+  S.hotels=Array.isArray(data.hotels)?data.hotels:[];
+  S.hotelsLoaded=true;
+  if(S.view==='hotels'||S.view==='detail')renderKeepFocus();
+ }catch(e){if(!handleCustomer401(e)&&!silent)toast(e.message);}
+}
+function filteredHotels(){
+ let list=S.hotels.slice();
+ const q=S.search.trim().toLowerCase();
+ if(q)list=list.filter(h=>(String(h.name||'')+' '+String(h.area||'')+' '+String(h.cuisine||'')+' '+String(h.tagline||'')).toLowerCase().indexOf(q)>=0);
+ if(S.filter==='less')list=list.filter(h=>crowdLevel(h)==='less'||crowdLevel(h)==='moderate');
+ if(S.filter==='veg')list=list.filter(h=>/veg/i.test(String(h.cuisine||'')+' '+String(h.name||''))&&!/non/i.test(String(h.cuisine||'')));
+ if(S.filter==='biryani')list=list.filter(h=>/biryani/i.test(String(h.cuisine||'')+' '+String(h.name||'')));
+ if(S.filter==='meals')list=list.filter(h=>/meal/i.test(String(h.cuisine||'')+' '+String(h.name||'')));
+ if(S.filter==='near')list.sort((a,b)=>(Number(a.distanceKm)||99)-(Number(b.distanceKm)||99));
+ const crowdRank={less:0,moderate:1,busy:2,full:3};
+ if(S.sort==='crowd')list.sort((a,b)=>crowdRank[crowdLevel(a)]-crowdRank[crowdLevel(b)]||((a.crowd&&a.crowd.estimatedWaitMins)||0)-((b.crowd&&b.crowd.estimatedWaitMins)||0));
+ if(S.sort==='wait')list.sort((a,b)=>((a.crowd&&a.crowd.estimatedWaitMins)||0)-((b.crowd&&b.crowd.estimatedWaitMins)||0));
+ if(S.sort==='rating')list.sort((a,b)=>(Number(b.rating)||0)-(Number(a.rating)||0));
+ if(S.sort==='distance')list.sort((a,b)=>(Number(a.distanceKm)||99)-(Number(b.distanceKm)||99));
+ return list;
+}
+function hotelCardHtml(h){
+ const c=h.crowd||{};const lv=crowdLevel(h);
+ return '<button class="hotel-card" data-action="open-hotel" data-id="'+esc(h.id)+'" aria-label="'+esc(h.name)+', '+esc(crowdLabel(h))+', estimated wait '+esc(c.estimatedWaitMins!=null?c.estimatedWaitMins:0)+' minutes">'
+ +'<div class="hotel-band" style="background:'+esc(hotelGradient(h))+'">'
+ +'<span class="hic">'+icon(hotelIcon(h),27)+'</span>'
+ +'<h3>'+esc(h.name)+'</h3>'
+ +(h.tagline?'<div class="tagline">'+esc(h.tagline)+'</div>':'')
+ +'</div>'
+ +'<div class="hotel-meta">'
+ +(h.area?'<span class="badge">'+icon('pin',13)+' '+esc(h.area)+'</span>':'')
+ +(h.cuisine?'<span class="badge">'+icon('utensils',13)+' '+esc(h.cuisine)+'</span>':'')
+ +(h.rating!=null?'<span class="badge">'+icon('star',13)+' '+esc(h.rating)+'</span>':'')
+ +(h.distanceKm!=null?'<span class="badge">'+esc(h.distanceKm)+' km</span>':'')
+ +(timingsText(h)?'<span class="badge">'+icon('clock',13)+' '+esc(timingsText(h))+'</span>':'')
+ +(h.paused?'<span class="badge paused">'+icon('pause',12)+' '+esc(L('paused'))+'</span>':'')
+ +'</div>'
+ +'<div class="live-queue"><div class="lq-head">'
+ +'<span style="font-weight:900;color:var(--deep)"><span class="live-dot"></span> LIVE QUEUE</span>'
+ +'<span class="crowd-pill '+lv+'">'+esc(crowdLabel(h))+'</span></div>'
+ +'<div class="meter" aria-hidden="true"><i style="width:'+crowdPct(h)+'%"></i></div>'
+ +'<div class="lq-stats">'
+ +'<div><b>'+esc(c.waiting!=null?c.waiting:0)+'</b><span>'+esc(L('waiting'))+' '+esc(L('parties'))+'</span></div>'
+ +'<div><b>'+(c.nowCalling!=null&&c.nowCalling!==''?'#'+esc(c.nowCalling):'—')+'</b><span>'+esc(L('nowCalling'))+'</span></div>'
+ +'<div><b>'+esc(c.estimatedWaitMins!=null?c.estimatedWaitMins:0)+'m</b><span>'+esc(L('estWait'))+'</span></div>'
+ +'</div></div></button>';
+}
+function hotelsHtml(){
+ const first=S.customer&&S.customer.name?String(S.customer.name).split(' ')[0]:'';
+ const chips=[['all',L('all')],['less',L('lessCrowd')],['veg',L('veg')],['biryani',L('biryani')],['meals',L('meals')],['near',L('nearMe')]];
+ let body='';
+ if(!S.hotelsLoaded){
+  body='<div class="grid hotels" style="margin-top:18px"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+ }else{
+  const list=filteredHotels();
+  body=list.length
+   ?'<div class="grid hotels" style="margin-top:14px">'+list.map(hotelCardHtml).join('')+'</div>'
+   :'<div class="empty" style="margin-top:18px">'+icon('search',34)+'<br><b>No hotels match</b><br>Try another search or filter.</div>';
+ }
+ return '<section class="view">'
+ +'<div class="greet"><div class="eyebrow">'+icon('zap',14)+' TokenTable · Live lunch queues</div>'
+ +'<h1>'+esc(L('hello'))+(first?', '+esc(first):'')+'</h1><p>'+esc(L('homeSub'))+'</p></div>'
+ +'<div class="searchbar"><span class="sic">'+icon('search',20)+'</span>'
+ +'<input id="hotelSearch" type="search" placeholder="'+esc(L('searchHotels'))+'" value="'+esc(S.search)+'" aria-label="Search hotels"></div>'
+ +'<div class="tools-row"><div class="chips" role="group" aria-label="Hotel filters">'
+ +chips.map(c=>'<button class="chip '+(S.filter===c[0]?'on':'')+'" data-action="hotel-filter" data-filter="'+c[0]+'">'+esc(c[1])+'</button>').join('')
+ +'</div><select class="sortsel" id="hotelSort" aria-label="Sort hotels">'
+ +[['crowd',L('sortCrowd')],['wait',L('sortWait')],['rating',L('sortRating')],['distance',L('sortDist')]]
+   .map(o=>'<option value="'+o[0]+'"'+(S.sort===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')
+ +'</select></div>'
+ +body+'</section>';
+}
+
+/* ---------------- hotel detail ---------------- */
+async function openHotel(id){
+ S.view='detail';S.hotel=null;S.menuSearch='';S.menuCat='All';
+ if(S.cartHotelId!==id){S.cart={};S.cartHotelId=id;}
+ render();window.scrollTo({top:0});
+ try{
+  const data=await api('/api/hotels/'+encodeURIComponent(id),{auth:'customer'});
+  S.hotel=data.hotel||data;
+  if(S.view==='detail')renderKeepFocus();
+ }catch(e){if(!handleCustomer401(e)){toast(e.message);go('hotels');}}
+}
+async function refreshDetail(silent){
+ if(!S.hotel||!S.hotel.id)return;
+ try{
+  const data=await api('/api/hotels/'+encodeURIComponent(S.hotel.id),{auth:'customer'});
+  S.hotel=data.hotel||data;
+  if(S.view==='detail')renderKeepFocus();
+ }catch(e){if(!handleCustomer401(e)&&!silent)toast(e.message);}
+}
+function menuItems(){return (S.hotel&&Array.isArray(S.hotel.menu))?S.hotel.menu:[];}
+function cartEntries(){
+ return menuItems().filter(m=>(S.cart[m.id]||0)>0).map(m=>({item:m,qty:S.cart[m.id]}));
+}
+function cartCount(){return Object.values(S.cart).reduce((s,q)=>s+Number(q||0),0);}
+function cartTotal(){return cartEntries().reduce((s,e)=>s+Number(e.item.price||0)*e.qty,0);}
+function renderCartBar(){
+ const bar=$('cartBar');
+ const show=S.view==='detail'&&S.hotel&&cartCount()>0;
+ bar.classList.toggle('show',!!show);
+ if(!show){bar.innerHTML='';return;}
+ bar.innerHTML='<div class="grow"><b>'+cartCount()+' item'+(cartCount()===1?'':'s')+' · '+money(cartTotal())+'</b><br>'
+  +'<span>Pre-book total · test payment, no real money</span></div>'
+  +'<button class="btn gold" data-action="open-pay">'+icon('wallet',18)+' '+esc(L('payPrebook'))+'</button>';
+}
+function fitHtml(h){
+ const c=h.crowd||{};
+ const wait=Number(c.estimatedWaitMins||0);
+ const eating=Number(h.eatingMins||25);
+ const total=S.travelMins+wait+eating;
+ const spare=S.breakMins-total;
+ const cls=spare>=10?'ok':spare>=0?'tight':'no';
+ const leaveIn=Math.max(0,wait-S.travelMins);
+ const verdict=(spare>=0
+   ?'<b>Fits your '+S.breakMins+'-minute break.</b> Travel '+S.travelMins+'m + wait '+wait+'m + eating '+eating+'m = <b>'+total+'m</b> ('+spare+'m spare).'
+   :'<b>Tight for a '+S.breakMins+'-minute break.</b> Total ≈ '+total+'m ('+Math.abs(spare)+'m over). A token now locks your place; paid pre-book also saves kitchen time.')
+  +'<br><span class="muted">'+(leaveIn>0?'Leave in ≈ '+leaveIn+' min to reach near your call.':'Leave now to reach near your call.')+'</span>';
+ return '<div class="card"><h2>'+esc(L('fitTitle'))+'</h2>'
+  +'<p class="sub">Live wait + travel + eating time, checked against your break.</p>'
+  +'<div class="fit-options" role="group" aria-label="Break length">'
+  +[45,60,75].map(m=>'<button class="'+(S.breakMins===m?'on':'')+'" data-action="break" data-mins="'+m+'" aria-pressed="'+(S.breakMins===m)+'"><b>'+m+'</b>'+esc(L('minutes'))+'</button>').join('')
+  +'</div>'
+  +'<label for="travelMins">'+esc(L('travel'))+'</label>'
+  +'<input id="travelMins" type="number" min="0" max="120" value="'+S.travelMins+'">'
+  +'<div class="verdict '+cls+'" aria-live="polite">'+verdict+'</div>'
+  +holdRulesHtml()
+  +'</div>';
+}
+function holdRulesHtml(){
+ return '<div class="rule" aria-label="Hold rules">'
+  +'<div class="rrow"><span class="ric">'+icon('ticket',19)+'</span><div><b>Token only — Free · 10-minute hold.</b><br>'
+  +'<span class="muted">No payment. The 10-minute countdown starts <b>only when your token is called</b> — never while you are waiting. Miss it and the next token moves up.</span></div></div>'
+  +'<div class="rrow"><span class="ric">'+icon('crown',19)+'</span><div><b>Paid food pre-book — 30-minute priority hold.</b><br>'
+  +'<span class="muted">Pay (test payment) and your token stays valid for <b>30 minutes after being called</b>, even while next tokens are called. Check in within 30 minutes and you are seated on priority.</span></div></div>'
+  +'</div>';
+}
+function dishHtml(m){
+ const qty=S.cart[m.id]||0;
+ const non=/non/i.test(String(m.type||''));
+ return '<article class="dish '+(m.soldOut?'soldout':'')+'">'
+  +'<div class="badges"><span class="vegdot '+(non?'non':'')+'" title="'+(non?'Non-veg':'Veg')+'" aria-label="'+(non?'Non-veg':'Veg')+'"><i></i></span>'
+  +(m.category?'<span class="badge">'+esc(m.category)+'</span>':'')
+  +(m.bestseller?'<span class="badge pop">'+icon('flame',12)+' '+esc(L('bestseller'))+'</span>':'')
+  +(m.soldOut?'<span class="badge sold">'+esc(L('soldOut'))+'</span>':'')
+  +'</div>'
+  +'<h4>'+esc(m.name)+'</h4>'
+  +'<p>'+esc(m.description||'Fresh from the kitchen.')+(m.prepMins?' · '+icon('clock',13)+' '+esc(m.prepMins)+' min':'')+'</p>'
+  +'<div class="dish-foot"><span class="price">'+money(m.price)+'</span>'
+  +'<div class="qty" aria-label="Quantity for '+esc(m.name)+'">'
+  +'<button data-action="qty" data-id="'+esc(m.id)+'" data-d="-1" '+(m.soldOut||qty===0?'disabled':'')+' aria-label="Remove one '+esc(m.name)+'">−</button>'
+  +'<b>'+qty+'</b>'
+  +'<button data-action="qty" data-id="'+esc(m.id)+'" data-d="1" '+(m.soldOut?'disabled':'')+' aria-label="Add one '+esc(m.name)+'">+</button>'
+  +'</div></div></article>';
+}
+function detailHtml(){
+ const h=S.hotel;
+ if(!h)return '<section class="view"><button class="backbtn" data-action="nav" data-view="hotels">'+icon('arrowL',18)+' '+esc(L('back'))+'</button>'
+  +'<div class="skel" style="min-height:260px"></div><div class="skel" style="margin-top:16px"></div></section>';
+ const c=h.crowd||{};const lv=crowdLevel(h);
+ const cats=['All'];menuItems().forEach(m=>{if(m.category&&cats.indexOf(m.category)<0)cats.push(m.category);});
+ if(cats.indexOf(S.menuCat)<0)S.menuCat='All';
+ const q=S.menuSearch.trim().toLowerCase();
+ const items=menuItems().filter(m=>(S.menuCat==='All'||m.category===S.menuCat)
+   &&(!q||(String(m.name||'')+' '+String(m.description||'')+' '+String(m.category||'')).toLowerCase().indexOf(q)>=0));
+ const hasCart=cartCount()>0;
+ const hasActive=S.myToken&&['waiting','called','priority','checked-in','priority-checked-in'].indexOf(S.myToken.status)>=0;
+ return '<section class="view">'
+ +'<button class="backbtn" data-action="nav" data-view="hotels">'+icon('arrowL',18)+' '+esc(L('back'))+'</button>'
+ +'<header class="hero" style="background:'+esc(hotelGradient(h))+'"><div class="hero-in">'
+ +'<div class="eyebrow">'+icon(hotelIcon(h),15)+' '+(h.cuisine?esc(h.cuisine):'Hotel')+(h.paused?' · '+esc(L('paused')):'')+'</div>'
+ +'<h1>'+esc(h.name)+'</h1>'
+ +(h.tagline?'<p class="tagline">'+esc(h.tagline)+'</p>':'')
+ +'<div class="area">'
+ +(h.area?'<span>'+icon('pin',16)+' '+esc(h.area)+(h.distanceKm!=null?' · '+esc(h.distanceKm)+' km':'')+'</span>':'')
+ +(h.rating!=null?'<span>'+icon('star',16)+' '+esc(h.rating)+'</span>':'')
+ +(timingsText(h)?'<span>'+icon('clock',16)+' '+esc(timingsText(h))+'</span>':'')
+ +'</div>'
+ +'<div class="meter" aria-hidden="true"><i style="width:'+crowdPct(h)+'%"></i></div>'
+ +'<div class="crowd-line"><span><span class="live-dot"></span> '+esc(crowdLabel(h))+'</span>'
+ +'<span style="opacity:.85;font-weight:600">'+esc(c.waiting!=null?c.waiting:0)+' waiting'+(c.called?' · '+esc(c.called)+' called':'')+'</span></div>'
+ +'<div class="hero-grid">'
+ +'<div class="stat"><b>'+(c.nowCalling!=null&&c.nowCalling!==''?'#'+esc(c.nowCalling):'—')+'</b><span>'+esc(L('nowCalling'))+'</span></div>'
+ +'<div class="stat"><b>'+esc(c.waiting!=null?c.waiting:0)+'</b><span>'+esc(L('waiting'))+' '+esc(L('parties'))+'</span></div>'
+ +'<div class="stat"><b>'+esc(c.estimatedWaitMins!=null?c.estimatedWaitMins:0)+'m</b><span>'+esc(L('estWait'))+'</span></div>'
+ +'<div class="stat"><b>'+(c.tablesPerHour!=null?'≈'+esc(c.tablesPerHour):(h.tables!=null?esc(h.tables):'—'))+'</b><span>'+(c.tablesPerHour!=null?'Tables / hour':'Tables')+'</span></div>'
+ +'</div></div></header>'
+ +(hasActive?'<div class="alert ok" style="margin-top:16px">'+icon('ticket',18)+' You already have token <b>#'+esc(S.myToken.number)+'</b> at '+esc(S.myToken.hotelName||'a hotel')+'. '
+   +'<button class="btn small gold" data-action="nav" data-view="token" style="margin-left:8px">View my token</button></div>':'')
+ +'<div class="grid two" style="margin-top:18px"><div>'
+ +fitHtml(h)
+ +'<div class="card" style="margin-top:18px"><h2>'+icon('ticket',24)+' Take your token</h2>'
+ +'<p class="sub">One active token per account. Choose free token-only, or add food below and pre-book with test payment for priority.</p>'
+ +'<label>'+esc(L('partySize'))+'</label><div class="party-row" role="group" aria-label="Party size">'
+ +[1,2,3,4,5,6,8,10].map(n=>'<button class="'+(S.partySize===n?'on':'')+'" data-action="party" data-n="'+n+'" aria-pressed="'+(S.partySize===n)+'">'+n+'</button>').join('')
+ +'</div>'
+ +(h.paused?'<div class="alert err" style="margin-top:16px">'+icon('pause',17)+' This hotel has paused token booking right now. Please try another hotel or check back shortly.</div>':'')
+ +'<button class="btn teal wide big" data-action="token-only" style="margin-top:18px" '+((h.paused||S.busy)?'disabled':'')+'>'
+ +icon('ticket',20)+' '+esc(L('tokenOnly'))+' · 10-min hold</button>'
+ +(hasCart
+   ?'<button class="btn gold wide big" data-action="open-pay" style="margin-top:11px" '+((h.paused||S.busy)?'disabled':'')+'>'
+     +icon('crown',20)+' '+esc(L('payPrebook'))+' · '+money(cartTotal())+' ('+esc(L('testPay'))+')</button>'
+     +'<p class="muted" style="text-align:center;margin:9px 0 0">Paid pre-book = <b>30-min priority hold</b> after your token is called.</p>'
+   :'<p class="muted" style="text-align:center;margin:11px 0 0">Add food from the menu to unlock <b>Pay &amp; Pre-book</b> with 30-min priority hold.</p>')
+ +'</div></div>'
+ +'<div class="card"><h2>'+icon('utensils',24)+' '+esc(L('menu'))+' — pre-book food</h2>'
+ +'<p class="sub">Kitchen gets a heads-up. Pre-booking needs test payment (no real money) and gives your token priority.</p>'
+ +'<div class="searchbar" style="margin-top:0"><span class="sic">'+icon('search',19)+'</span>'
+ +'<input id="menuSearch" type="search" placeholder="'+esc(L('searchMenu'))+'" value="'+esc(S.menuSearch)+'" aria-label="Search menu"></div>'
+ +'<div class="chips" role="group" aria-label="Menu categories">'
+ +cats.map(cat=>'<button class="chip '+(S.menuCat===cat?'on':'')+'" data-action="menu-cat" data-cat="'+esc(cat)+'">'+esc(cat)+'</button>').join('')
+ +'</div>'
+ +(items.length?'<div class="menu-grid" style="margin-top:10px">'+items.map(dishHtml).join('')+'</div>'
+   :'<div class="empty" style="margin-top:12px">'+icon('utensils',32)+'<br><b>No dishes found</b><br>Try another search or category.</div>')
+ +'</div></div></section>';
+}
+
+/* ---------------- token creation + payment sheet ---------------- */
+async function createToken(payment){
+ if(S.busy||!S.hotel)return;
+ S.busy=true;renderKeepFocus();
+ try{
+  const items=payment?cartEntries().map(e=>({id:e.item.id,qty:e.qty})):[];
+  const body={hotelId:S.hotel.id,partySize:S.partySize,items:items};
+  if(payment)body.payment={method:S.payMethod};
+  const data=await api('/api/tokens',{method:'POST',auth:'customer',body:body});
+  S.myToken=data.token||data;S.prevTokenStatus=S.myToken?S.myToken.status:null;
+  S.cart={};closeSheet();
+  toast(payment?'Test payment done — priority token #'+S.myToken.number+' ready!'
+               :'Token #'+S.myToken.number+' ready — free, 10-min hold when called.');
+  go('token');
+ }catch(e){
+  if(!handleCustomer401(e))toast(e.message);
+ }finally{S.busy=false;if(S.view==='detail')renderKeepFocus();}
+}
+function openPaySheet(){
+ if(!cartCount()){toast('Add at least one dish to pre-book.');return;}
+ const entries=cartEntries();const total=cartTotal();
+ $('sheet').innerHTML='<div class="grab"></div>'
+ +'<h2 style="font-family:Fraunces,Georgia,serif;font-size:27px;margin:0 0 4px">'+icon('crown',25)+' Pay &amp; Pre-book</h2>'
+ +'<p class="sub">'+esc(S.hotel.name)+' · party of '+S.partySize+' · 30-min priority hold after your token is called.</p>'
+ +'<div class="alert test" role="note"><b>TEST MODE — no real money</b><br>'
+ +'<span style="font-weight:600">This is a demo test payment. Nothing is charged and no card or UPI details are collected.</span></div>'
+ +'<div style="margin:16px 0 6px">'
+ +entries.map(e=>'<div class="order-line"><span>'+esc(e.item.name)+' × '+e.qty+'</span><b>'+money(Number(e.item.price||0)*e.qty)+'</b></div>').join('')
+ +'<div class="order-line total"><span>Total (test)</span><span>'+money(total)+'</span></div></div>'
+ +'<label>Test payment method</label>'
+ +'<div style="display:grid;gap:10px">'
+ +'<button class="pay-method '+(S.payMethod==='test-upi'?'on':'')+'" data-action="pay-method" data-method="test-upi" aria-pressed="'+(S.payMethod==='test-upi')+'">'
+ +'<span class="pmic">'+icon('phone',22)+'</span><span><b>Test UPI</b><span>Simulated UPI approval · no UPI ID needed</span></span><span class="radio"><i></i></span></button>'
+ +'<button class="pay-method '+(S.payMethod==='test-card'?'on':'')+'" data-action="pay-method" data-method="test-card" aria-pressed="'+(S.payMethod==='test-card')+'">'
+ +'<span class="pmic">'+icon('card',22)+'</span><span><b>Test Card</b><span>Simulated card payment · no card details collected</span></span><span class="radio"><i></i></span></button>'
+ +'</div>'
+ +'<button class="btn gold wide big" data-action="confirm-pay" style="margin-top:20px" '+(S.busy?'disabled':'')+'>'
+ +icon('shield',20)+' Pay '+money(total)+' (test)</button>'
+ +'<button class="btn ghost wide" data-action="close-sheet" style="margin-top:10px">Back</button>'
+ +'<p class="muted" style="text-align:center;margin:12px 0 0">After test payment your token gets a <b>30-minute priority hold</b> once called — next tokens may be called meanwhile, yours stays valid.</p>';
+ $('sheetBack').classList.add('show');
+ const btn=$('sheet').querySelector('[data-action="confirm-pay"]');if(btn)btn.focus();
+}
+function closeSheet(){$('sheetBack').classList.remove('show');$('sheet').innerHTML='';}
+
+/* ---------------- my token ---------------- */
+async function loadMyToken(silent){
+ if(!S.customerToken)return;
+ try{
+  const data=await api('/api/my-token',{auth:'customer'});
+  const t=data.token||null;
+  if(t&&S.prevTokenStatus&&S.prevTokenStatus!==t.status
+     &&(t.status==='called'||t.status==='priority'))notifyCalled(t);
+  if(t)S.prevTokenStatus=t.status;
+  S.myToken=t;
+  if(S.view==='token')renderKeepFocus();else renderNav();
+ }catch(e){if(!handleCustomer401(e)&&!silent)toast(e.message);}
 }
 function notifyCalled(t){
-  toast('🔔 '+(lang==='ta'?'Unga token call pannitaanga! 5 minutes-kulla vaanga.':'Your token is called! Reach within 5 minutes.'));
-  if(navigator.vibrate)navigator.vibrate([200,100,200]);
-  if('Notification' in window&&Notification.permission==='granted'){
-    try{new Notification('WaitLess — Token '+t.id+' called!',{body:'Reach the hotel within 5 minutes to keep your table.'})}catch(e){}
-  }
+ const paid=t.status==='priority'||t.paymentStatus==='paid-test';
+ toast(paid?'Priority token #'+t.number+' called — you have 30 minutes. Your token stays valid.'
+           :'Token #'+t.number+' called — reach within 10 minutes!');
+ if(navigator.vibrate)try{navigator.vibrate([220,110,220,110,320]);}catch(e){}
+ if('Notification' in window&&Notification.permission==='granted'){
+  try{new Notification('TokenTable — Token #'+t.number+' called!',{
+   body:paid?'Priority hold: check in within 30 minutes at '+(t.hotelName||'the hotel')+'.'
+            :'Check in within 10 minutes at '+(t.hotelName||'the hotel')+'.'});}catch(e){}
+ }
 }
-async function enableAlerts(){
-  if(!('Notification' in window)){toast('Browser notifications are not supported here. Keep this page open.');return}
-  const p=await Notification.requestPermission();
-  toast(p==='granted'?'🔔 Alerts on — we will notify you when called.':'Alerts not enabled. Keep this page open for your call.');
-  renderMyToken();
-}
-async function shareToken(){
-  if(!myToken)return;
-  const text='WaitLess token #'+myToken.id+' at '+(state?state.hotel.name:'hotel')+' — status: '+myToken.status+(myToken.partiesAhead?' · '+myToken.partiesAhead+' parties ahead':'');
-  try{
-    if(navigator.share){await navigator.share({title:'WaitLess token',text,url:location.href});return}
-    await navigator.clipboard.writeText(text+' '+location.href);toast('📋 Token status copied.');
-  }catch(e){/* user cancelled share */}
+function tokenStatusMeta(t){
+ switch(t.status){
+  case 'waiting':return{label:L('waitingSt'),cls:'',icon:'clock'};
+  case 'called':return{label:L('calledSt')+' — 10-min hold',cls:'called',icon:'bell'};
+  case 'priority':return{label:L('priority')+' — 30-min hold',cls:'priority',icon:'crown'};
+  case 'checked-in':return{label:L('checkedIn'),cls:'done',icon:'pin'};
+  case 'priority-checked-in':return{label:L('priority')+' · '+L('checkedIn'),cls:'done',icon:'crown'};
+  case 'seated':return{label:L('seated'),cls:'done',icon:'check'};
+  case 'cancelled':return{label:'Cancelled',cls:'ended',icon:'x'};
+  case 'no-show':return{label:'No-show',cls:'ended',icon:'x'};
+  default:return{label:String(t.status||''),cls:'',icon:'ticket'};
+ }
 }
 function timelineHtml(t){
-  const stages=['Booked','Waiting','Called','Seated'];
-  const idx=t.status==='seated'?3:t.status==='called'?2:t.status==='waiting'?1:0;
-  return '<div class="timeline">'+stages.map((s,i)=>
-    `<div class="step ${i<idx||t.status==='seated'?'done':i===idx?'now':''}"><i>${i<idx||t.status==='seated'?'✓':i+1}</i>${s}</div>`).join('')+'</div>';
+ const stages=['Booked','Waiting',(t.paymentStatus==='paid-test'?'Priority':'Called'),'Checked-in','Seated'];
+ let idx=1;
+ if(t.status==='called'||t.status==='priority')idx=2;
+ if(t.status==='checked-in'||t.status==='priority-checked-in')idx=3;
+ if(t.status==='seated')idx=4;
+ if(t.status==='cancelled'||t.status==='no-show')idx=0;
+ return '<div class="timeline" aria-label="Token progress: '+esc(tokenStatusMeta(t).label)+'">'
+  +stages.map((s,i)=>{
+    const done=t.status==='seated'?true:i<idx;
+    const now=i===idx&&t.status!=='seated';
+    return '<div class="step '+(done?'done':now?'now':'')+'"><i>'+(done?icon('check',16):(i+1))+'</i>'+esc(s)+'</div>';
+   }).join('')+'</div>';
 }
-function holdHtml(t){
-  if(t.status==='waiting')return `<div class="hold">⏸ ${lang==='ta'?'5-minute hold: innum start aagala.':'5-minute hold: not started yet.'}<br><span class="muted">${lang==='ta'?'Token call panna mattum start aagum.':'It starts only when token '+t.id+' is called.'} ${t.partiesAhead} part${t.partiesAhead===1?'y':'ies'} ahead.</span></div>`;
-  if(t.status==='called'){
-    const left=Math.max(0,Math.ceil((t.holdExpiresAt-Date.now())/1000));
-    return `<div class="hold called">🔔 ${lang==='ta'?'Unga token call pannitaanga!':'Your token is called!'}<div class="countdown">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div><span class="muted">${lang==='ta'?'Indha time-kulla check-in pannala-na token auto-cancel.':'Check in before the timer ends or the token auto-cancels.'}</span></div>`;
-  }
-  if(t.status==='seated')return `<div class="hold ok">🎉 ${lang==='ta'?'Table kedachiduchu. Nalla saapdunga!':'Seated. Enjoy your lunch!'}</div>`;
-  if(t.status==='cancelled')return `<div class="hold called">❌ Token cancelled${t.cancelReason==='no-show-hold-expired'?' — 5-minute hold expired':''}. ${lang==='ta'?'Pudhu token edukalam.':'You can take a fresh token.'}</div>`;
-  return '';
+function countdownHtml(t){
+ if(t.status!=='called'&&t.status!=='priority')return '';
+ const paid=t.status==='priority';
+ return '<div class="hold '+(paid?'priority':'called')+'" role="timer" aria-label="Hold time remaining">'
+  +icon(paid?'crown':'bell',22)+' <b>'+(paid?'Your priority token is called!':'Your token is called!')+'</b>'
+  +'<div class="countdown" data-countdown="'+esc(t.holdExpiresAt||'')+'">--:--</div>'
+  +(paid
+    ?'<span class="muted">Next tokens may be called meanwhile — <b>your token stays valid</b>. Check in within 30 minutes and you will be seated on priority.</span>'
+    :'<span class="muted">Check in before the timer ends, or the token moves to the next party.</span>')
+  +'</div>';
 }
-function renderMyToken(){
-  const t=myToken;if(!t)return;
-  const card=$('myTokenCard');card.classList.remove('hidden');
-  const travel=Math.max(0,Number($('travelMins').value)||0);
-  const leaveIn=Math.max(0,(t.etaMins||0)-travel);
-  card.innerHTML=`
-    <div class="token-top"><div><div class="eyebrow" style="color:#8a6d00">${lang==='ta'?'Unga token':'Your token'} · ${esc(t.name)} · ${t.party} ${lang==='ta'?'peru':'people'}</div>
-    <div class="token-big">#${t.id}</div></div>
-    <span class="status-chip ${t.status}">${t.status==='called'?'🔔 Called':t.status==='waiting'?'⏳ Waiting':t.status==='seated'?'🎉 Seated':'❌ Cancelled'}${t.checkedIn&&t.status==='waiting'?' · checked in':''}</span></div>
-    ${timelineHtml(t)}
-    <div class="token-meta">
-      <div><b>${t.status==='waiting'?t.position:'—'}</b><span>Queue position</span></div>
-      <div><b>${t.partiesAhead}</b><span>Parties ahead</span></div>
-      <div><b>${t.status==='waiting'?'≈'+t.etaMins+'m':'—'}</b><span>ETA to call</span></div>
-    </div>
-    ${holdHtml(t)}
-    ${t.status==='waiting'?`<p class="muted">🧭 ${leaveIn>0?(lang==='ta'?'≈ '+leaveIn+' min-la kelambunga':'Leave in ≈ '+leaveIn+' min'):(lang==='ta'?'Ippove kelambunga':'Leave now')} · travel ${travel}m</p>`:''}
-    ${t.items.length?`<p><b>🍽️ Pre-booked:</b> ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}<br><b>Total ${money(t.total)}</b> · pay at hotel</p>`:''}
-    ${t.checkedIn&&t.status==='waiting'?'<p class="muted">✅ Early check-in done — when called, you go straight to the table. No countdown.</p>':''}
-    <div class="row" style="margin-top:14px">
-      ${(t.status==='waiting'||t.status==='called')?`<button class="btn gold" onclick="checkin()">📍 ${lang==='ta'?'Naan vandhuten — check in':"I'm here — check in"}</button>
-      <button class="btn danger" onclick="cancelMine()">Cancel token</button>`:''}
-      ${(t.status==='seated'||t.status==='cancelled')?`<button class="btn gold" onclick="clearMine()">${lang==='ta'?'Pudhu token edu':'Take new token'}</button>`:''}
-    </div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn small ghost" onclick="enableAlerts()">🔔 ${'Notification' in window&&Notification.permission==='granted'?'Alerts on':'Notify me when called'}</button>
-      <button class="btn small ghost" onclick="shareToken()">↗ Share / copy status</button>
-    </div>`;
+function tokenHtml(){
+ const t=S.myToken;
+ if(!t){
+  return '<section class="view"><div class="greet"><div class="eyebrow">'+icon('ticket',14)+' TokenTable</div>'
+   +'<h1>'+esc(L('myToken'))+'</h1></div>'
+   +'<div class="empty" style="margin-top:18px;padding:52px 20px">'+icon('ticket',46)
+   +'<br><b>No active token yet</b><br>Check live crowd at a hotel and take a free token —<br>or pre-book food for 30-min priority.'
+   +'<br><button class="btn gold big" data-action="nav" data-view="hotels" style="margin-top:20px">'+icon('home',19)+' '+esc(L('browseHotels'))+'</button></div></section>';
+ }
+ const meta=tokenStatusMeta(t);
+ const paid=t.paymentStatus==='paid-test';
+ const active=['waiting','called','priority','checked-in','priority-checked-in'].indexOf(t.status)>=0;
+ const ended=['seated','cancelled','no-show'].indexOf(t.status)>=0;
+ const items=Array.isArray(t.items)?t.items:[];
+ const notifState=('Notification' in window)?Notification.permission:'unsupported';
+ let holdNote='';
+ if(t.status==='waiting'){
+  holdNote='<div class="hold">'+icon('pause',19)+' <b>Hold not started yet.</b><br><span class="muted">'
+   +(paid?'Your <b>30-minute priority hold</b> starts only when your token is called.'
+         :'Your <b>10-minute hold</b> starts only when your token is called.')
+   +' No countdown while you wait.</span></div>';
+ }else if(t.status==='checked-in'||t.status==='priority-checked-in'){
+  holdNote='<div class="hold ok">'+icon('check',20)+' <b>Checked in.</b><br><span class="muted">'
+   +(t.checkedInEarly?'You checked in early — when your turn comes, you go straight to the table.':'Staff will seat you shortly.')
+   +'</span></div>';
+ }else if(t.status==='seated'){
+  holdNote='<div class="hold ok">'+icon('check',20)+' <b>Table ready — enjoy your lunch!</b></div>';
+ }else if(t.status==='cancelled'||t.status==='no-show'){
+  holdNote='<div class="hold called">'+icon('x',20)+' <b>This token has ended.</b><br><span class="muted">Take a fresh token whenever you are ready.</span></div>';
+ }
+ return '<section class="view"><div class="greet"><div class="eyebrow">'+icon('ticket',14)+' TokenTable · '+esc(t.hotelName||'')+'</div>'
+ +'<h1>'+esc(L('myToken'))+'</h1></div>'
+ +'<div class="card token-card" style="padding:0;margin-top:16px">'
+ +'<div class="token-band"><div><div style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:900;color:#f6d873">'
+ +esc(t.hotelName||'Hotel')+' · '+esc(t.name||'')+' · '+esc(t.partySize||1)+' '+(Number(t.partySize)===1?'person':'people')+'</div>'
+ +'<div class="token-big"><small>#</small>'+esc(t.number)+'</div>'
+ +'<div style="display:flex;gap:7px;flex-wrap:wrap">'
+ +(paid?'<span class="badge paid">'+icon('crown',13)+' Paid pre-book · 30-min priority</span>'
+       :'<span class="badge free">'+icon('ticket',13)+' Token only · Free · 10-min hold</span>')
+ +(t.paymentMethod?'<span class="badge">'+esc(t.paymentMethod==='test-upi'?'Test UPI':t.paymentMethod==='test-card'?'Test Card':t.paymentMethod)+'</span>':'')
+ +'</div></div>'
+ +'<span class="status-chip '+meta.cls+'">'+icon(meta.icon,17)+' '+esc(meta.label)+'</span></div>'
+ +'<div style="padding:6px 22px 22px">'
+ +timelineHtml(t)
+ +'<div class="token-meta">'
+ +'<div><b>'+(t.status==='waiting'?esc(t.partiesAhead!=null?t.partiesAhead:'—'):'—')+'</b><span>Parties ahead</span></div>'
+ +'<div><b>'+(t.status==='waiting'?'≈'+esc(t.estimatedWaitMins!=null?t.estimatedWaitMins:0)+'m':'—')+'</b><span>ETA to call</span></div>'
+ +'<div><b>'+esc(t.holdMins||(paid?30:10))+' min</b><span>Hold when called</span></div>'
+ +'</div>'
+ +countdownHtml(t)+holdNote
+ +(items.length?'<div style="margin-top:16px"><b>'+icon('utensils',17)+' Pre-booked food</b>'
+   +items.map(i=>'<div class="order-line"><span>'+esc(i.name||i.id)+' × '+esc(i.qty)+'</span>'
+     +(i.price!=null?'<b>'+money(Number(i.price)*Number(i.qty||1))+'</b>':'')+'</div>').join('')
+   +'<div class="order-line total"><span>Total '+(paid?'(test payment done)':'')+'</span><span>'+money(t.total)+'</span></div></div>':'')
+ +(active?'<div class="row" style="margin-top:18px">'
+   +(t.status==='waiting'||t.status==='called'||t.status==='priority'
+     ?'<button class="btn gold big" data-action="checkin" '+(S.busy?'disabled':'')+'>'+icon('pin',20)+' '+esc(L('imHere'))+'</button>':'')
+   +'<button class="btn danger big" data-action="cancel-token" '+(S.busy?'disabled':'')+'>'+esc(L('cancelToken'))+'</button></div>':'')
+ +(ended?'<button class="btn gold wide big" data-action="nav" data-view="hotels" style="margin-top:18px">'+icon('ticket',20)+' Take a new token</button>':'')
+ +'<div class="row" style="margin-top:11px">'
+ +'<button class="btn small ghost" data-action="notify">'+icon('bell',16)+' '
+ +(notifState==='granted'?esc(L('alertsOn')):esc(L('notifyMe')))+'</button>'
+ +'<button class="btn small ghost" data-action="share">'+icon('share',16)+' '+esc(L('share'))+'</button>'
+ +'</div></div></div></section>';
 }
-async function checkin(){try{const d=await api('/api/tokens/'+myId+'/checkin',{method:'POST',headers:{'x-token-secret':mySecret},body:'{}'});myToken=d.token;prevStatus=d.token.status;renderMyToken();toast('Checked in ✅');loadState()}catch(e){toast(e.message);loadMyToken()}}
-async function cancelMine(){if(!confirm(lang==='ta'?'Token cancel pannava?':'Cancel this token?'))return;try{const d=await api('/api/tokens/'+myId+'/cancel',{method:'POST',headers:{'x-token-secret':mySecret},body:'{}'});myToken=d.token;prevStatus=d.token.status;renderMyToken();loadState()}catch(e){toast(e.message)}}
-function clearMine(){myId=mySecret=myToken=prevStatus=null;localStorage.removeItem('wl_token_id');localStorage.removeItem('wl_token_secret');$('myTokenCard').classList.add('hidden');$('bookCard').scrollIntoView({behavior:'smooth'})}
+async function tokenAction(action){
+ if(S.busy)return;S.busy=true;renderKeepFocus();
+ try{
+  const data=await api('/api/my-token/'+action,{method:'POST',auth:'customer',body:{}});
+  if(data&&data.token){S.myToken=data.token;S.prevTokenStatus=data.token.status;}
+  else await loadMyToken(true);
+  toast(action==='checkin'?'Checked in — staff can see you are here.':'Token cancelled.');
+ }catch(e){if(!handleCustomer401(e))toast(e.message);await loadMyToken(true);}
+ finally{S.busy=false;if(S.view==='token')renderKeepFocus();}
+}
 
-/* --------------------------------------------------------------- staff */
+/* ---------------- profile ---------------- */
+function profileHtml(){
+ const c=S.customer||{};
+ const initial=(c.name?String(c.name).trim()[0]:'T').toUpperCase();
+ return '<section class="view"><div class="greet"><div class="eyebrow">'+icon('user',14)+' TokenTable</div>'
+ +'<h1>'+esc(L('profile'))+'</h1></div>'
+ +'<div class="card" style="margin-top:16px;display:flex;gap:17px;align-items:center;flex-wrap:wrap">'
+ +'<span class="avatar" aria-hidden="true">'+esc(initial)+'</span>'
+ +'<div class="grow"><h2 style="margin:0">'+esc(c.name||'Guest')+'</h2>'
+ +'<p class="muted" style="margin:4px 0 0">'+icon('phone',15)+' '+esc(c.mobile||'')+'</p>'
+ +'<span class="badge free" style="margin-top:8px">'+icon('shield',13)+' TokenTable member</span></div>'
+ +'<button class="btn danger" data-action="logout">'+icon('logout',18)+' '+esc(L('logout'))+'</button></div>'
+ +'<div class="card" style="margin-top:18px"><h2>'+icon('ticket',24)+' '+esc(L('howTitle'))+'</h2>'
+ +holdRulesHtml()
+ +'<div class="rule" style="background:linear-gradient(150deg,#f2f8f3,#e6f4ec);border-color:#9fd8b4">'
+ +'<b>'+icon('shield',17)+' Test payment honesty</b><br><span class="muted">Food pre-booking in this version uses a <b>simulated test payment</b>. '
+ +'No real money is charged, and no card or UPI details are ever collected. Token-only is always free.</span></div></div>'
+ +'<div class="card" style="margin-top:18px"><h3>'+icon('globe',19)+' Language / Mozhi</h3>'
+ +'<div class="seg" role="group" aria-label="Language">'
+ +'<button class="'+(lang==='en'?'on':'')+'" data-action="set-lang" data-lang="en">English</button>'
+ +'<button class="'+(lang==='ta'?'on':'')+'" data-action="set-lang" data-lang="ta">Tanglish</button></div>'
+ +'<p class="muted" style="margin:16px 0 0;display:flex;align-items:center;gap:9px">'+logoSvg(26)
+ +'<span><b>TokenTable</b> — '+esc(L('tagline'))+'<br>by WaitLess · App version v3.0.0</span></p></div>'
+ +'</section>';
+}
+async function logout(){
+ try{await api('/api/auth/logout',{method:'POST',auth:'customer',body:{}});}catch(e){}
+ S.customer=null;S.customerToken='';S.myToken=null;S.prevTokenStatus=null;S.hotels=[];S.hotelsLoaded=false;
+ localStorage.removeItem('waitless_customer_token');
+ toast('Logged out. See you at lunch!');
+ S.view=S.staffToken?'staff':'auth';render();
+}
+
+/* ---------------- staff ---------------- */
+function staffHotelOptions(){
+ if(S.hotels&&S.hotels.length)return S.hotels.map(h=>({id:h.id,name:h.name,area:h.area||''}));
+ return SEED_HOTELS;
+}
+function staffHtml(){
+ if(!S.staffToken)return staffLoginHtml();
+ if(!S.staffState)return '<section class="view"><div class="skel" style="margin-top:24px;min-height:220px"></div><div class="skel" style="margin-top:16px"></div></section>';
+ return staffConsoleHtml();
+}
+function staffLoginHtml(){
+ const opts=staffHotelOptions();
+ if(!opts.some(h=>h.id===S.staffLoginHotelId))S.staffLoginHotelId=opts[0].id;
+ const pin=S.staffPinEntry;
+ return '<section class="view"><div class="greet" style="text-align:center">'
+ +'<div class="eyebrow">'+icon('briefcase',14)+' TokenTable Staff</div>'
+ +'<h1>Hotel staff login</h1><p>Select your hotel and enter the staff PIN.</p></div>'
+ +'<div class="card" style="max-width:480px;margin:20px auto 0;border-radius:26px">'
+ +'<label for="staffHotelSel">Your hotel</label>'
+ +'<select id="staffHotelSel">'+opts.map(h=>'<option value="'+esc(h.id)+'"'+(h.id===S.staffLoginHotelId?' selected':'')+'>'
+   +esc(h.name)+(h.area?' — '+esc(h.area):'')+'</option>').join('')+'</select>'
+ +'<label style="text-align:center">Staff PIN</label>'
+ +'<div class="pin-dots" aria-label="PIN entered: '+pin.length+' digits">'
+ +[0,1,2,3,4,5].map(i=>'<i class="'+(pin.length>i?'on':'')+'"></i>').join('')+'</div>'
+ +'<input id="staffPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Or type PIN here" '
+ +'value="'+esc(pin)+'" aria-label="Staff PIN" style="text-align:center;letter-spacing:6px;font-weight:900">'
+ +'<div class="pinpad" role="group" aria-label="PIN pad">'
+ +['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>
+   '<button data-action="pin-key" data-key="'+k+'" aria-label="'+(k==='C'?'Clear PIN':k==='⌫'?'Delete digit':'Digit '+k)+'">'+k+'</button>').join('')
+ +'</div>'
+ +'<button class="btn gold wide big" data-action="staff-login" style="margin-top:20px" '+(S.busy?'disabled':'')+'>'
+ +icon('briefcase',20)+' Open staff console</button>'
+ +(!S.customer?'<button class="staff-entry" data-action="nav" data-view="auth">'+icon('user',17)+' Customer? Login here</button>':'')
+ +'<p class="muted" style="text-align:center;margin:10px 0 0">PIN is verified by the server and never stored in this page.</p>'
+ +'</div></section>';
+}
 async function staffLogin(){
-  staffPin=$('staffPin').value;
-  try{await api('/api/staff/login',{method:'POST',headers:{'x-staff-pin':staffPin},body:'{}'});
-    sessionStorage.setItem('wl_staff_pin',staffPin);toast('Staff console open ✅');loadStaff();
-  }catch(e){toast(e.message)}
+ const sel=$('staffHotelSel');
+ const hotelId=sel?sel.value:S.staffLoginHotelId;
+ const pin=S.staffPinEntry;
+ if(!pin||pin.length<4){toast('Enter your staff PIN (at least 4 digits).');return;}
+ S.busy=true;renderKeepFocus();
+ try{
+  const data=await api('/api/staff/login',{method:'POST',body:{hotelId:hotelId,pin:pin}});
+  S.staffToken=data.token;localStorage.setItem('waitless_staff_token',data.token);
+  S.staffHotel=data.hotel||{id:hotelId};S.staffMaster=!!data.master;
+  S.staffPinEntry='';S.staffState=null;
+  toast('Staff console open — '+(S.staffHotel.name||'hotel'));
+  S.busy=false;render();loadStaff(false);
+ }catch(e){S.busy=false;renderKeepFocus();toast(e.message);}
 }
-function staffLogout(){staffPin='';staffState=null;sessionStorage.removeItem('wl_staff_pin');$('staffPanel').classList.add('hidden');$('staffLogin').classList.remove('hidden')}
-async function staffApi(path,opts={}){return api(path,{...opts,headers:{'x-staff-pin':staffPin,...(opts.headers||{})}})}
-function elapsed(ms){const m=Math.max(0,Math.floor((Date.now()-ms)/60000));return m<1?'just now':m+'m ago'}
-function setIfNotFocused(id,value){const el=$(id);if(document.activeElement!==el)el.value=value??''}
-async function loadStaff(){
-  try{
-    const s=await staffApi('/api/staff/state');staffState=s;state=s;
-    $('staffLogin').classList.add('hidden');$('staffPanel').classList.remove('hidden');
-    renderHero();renderFit();renderMenu();
-    const c=s.counts;
-    $('kpis').innerHTML=[
-      ['Issued today',c.issued,'hero-kpi'],['Waiting now',c.waiting,''],['Called',c.called,''],['Seated',c.seated,''],
-      ['Pre-booked',money(c.preBookedValue),'hero-kpi'],['No-shows',c.noShows,''],
-      ['Avg wait',c.avgWaitMins===null?'—':c.avgWaitMins+'m',''],['Completion',c.completionRate===null?'—':c.completionRate+'%',''],
-      ['Guests seated',c.guestsSeated,''],['Online tokens',c.online,''],['Walk-ins',c.walkIns,''],['Kitchen items',s.kitchenItemsPending,'']
-    ].map(([k,v,cls])=>`<div class="kpi ${cls}"><b>${v}</b><span>${k}</span></div>`).join('');
-    $('pauseBtn').textContent=s.bookingPaused?'▶ Resume booking':'⏸ Pause booking';
-    setIfNotFocused('setHotelName',s.hotel.name);setIfNotFocused('setArea',s.hotel.area);
-    setIfNotFocused('setTagline',s.hotel.tagline);setIfNotFocused('setAvg',s.hotel.avgTableMins);
-    setIfNotFocused('setEating',s.hotel.eatingMins);setIfNotFocused('setTables',s.hotel.tables);
-    const activeTokens=s.tokens.filter(t=>t.status==='waiting'||t.status==='called');
-    $('queueList').innerHTML=activeTokens.length?activeTokens.map(t=>{
-      const left=t.status==='called'?Math.max(0,Math.ceil((t.holdExpiresAt-Date.now())/1000)):null;
-      return `<div class="queue-card ${t.status}">
-      <div class="head"><b style="font-size:19px">#${t.id} · ${esc(t.name)}</b>
-      <span><span class="tag ${t.status}">${t.status==='called'?'🔔 CALLED':'⏳ WAITING'}</span>
-      ${t.checkedIn?'<span class="tag in">📍 checked in</span>':''}
-      <span class="tag">${t.source==='walk-in'?'walk-in':'online'}</span></span></div>
-      <p class="muted" style="margin:8px 0">${t.party} people · ${esc(t.mobile||'no mobile')} · booked ${elapsed(t.createdAt)}
-      ${t.status==='waiting'?'· position '+t.position+' · ETA ≈'+t.etaMins+'m · ⏸ hold not started':''}
-      ${t.status==='called'?'· ⏳ hold left <b>'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'</b>':''}
-      ${t.items.length?'<br>🍽️ '+t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')+' · <b>'+money(t.total)+'</b> pay at hotel':''}</p>
-      <div class="row"><button class="btn small" onclick="staffAction(${t.id},'seated')">✓ Seated</button>
-      <button class="btn small danger" onclick="staffAction(${t.id},'noshow')">No-show</button>
-      <button class="btn small ghost" onclick="staffAction(${t.id},'cancel')">Cancel</button></div></div>`}).join('')
-      :'<div class="empty">🎉<br><b>Queue clear</b><br>No active tokens right now.</div>';
-    $('kitchenList').innerHTML=s.kitchen.length?s.kitchen.map(i=>`
-      <div class="kitchen-row"><div class="grow"><b>${esc(i.name)}</b><br><span class="muted">${i.tokens} token${i.tokens===1?'':'s'} · ${money(i.value)}</span></div>
-      <b style="font-size:24px">×${i.qty}</b></div>`).join('')
-      :'<p class="muted">No pre-booked items in the active queue.</p>';
-    $('staffMenu').innerHTML=s.menu.map(m=>`
-      <div class="staff-menu-row"><div class="grow"><b>${esc(m.name)}</b> <span class="muted">${money(m.price)} · ${esc(m.category||'Menu')} · ${m.type}</span>
-      ${m.popular?' <span class="badge pop">⭐</span>':''}${m.available?'':' <span class="badge sold">Sold out</span>'}</div>
-      <button class="btn small ${m.available?'ghost':''}" onclick="toggleMenu('${m.id}')">${m.available?'Mark sold out':'Make available'}</button></div>`).join('');
-  }catch(e){toast(e.message)}
+function staffLogout(){
+ S.staffToken='';S.staffState=null;S.staffHotel=null;S.staffMaster=false;S.staffPinEntry='';
+ localStorage.removeItem('waitless_staff_token');
+ toast('Staff logged out.');
+ S.view=S.customer?'hotels':'staff';render();
 }
-async function nextTable(){try{const d=await staffApi('/api/staff/next',{method:'POST',body:'{}'});
-  toast(d.token.status==='seated'?'🎉 Token '+d.token.id+' seated (early check-in, no countdown)':'🔔 Token '+d.token.id+' called — 5-minute hold started');
-  loadStaff();loadMyToken()}catch(e){toast(e.message)}}
-async function staffAction(id,action){try{await staffApi('/api/staff/tokens/'+id+'/'+action,{method:'POST',body:'{}'});loadStaff();loadMyToken()}catch(e){toast(e.message)}}
-async function addWalkin(){try{const d=await staffApi('/api/staff/walkin',{method:'POST',body:JSON.stringify({name:$('walkName').value,party:Number($('walkParty').value),mobile:$('walkMobile').value})});
-  toast('Walk-in token #'+d.token.id+' added');$('walkName').value='';$('walkMobile').value='';loadStaff()}catch(e){toast(e.message)}}
-async function togglePause(){try{const paused=!(staffState&&staffState.bookingPaused);await staffApi('/api/staff/pause',{method:'POST',body:JSON.stringify({paused})});
-  toast(paused?'⏸ Token booking paused':'▶ Token booking resumed');loadStaff()}catch(e){toast(e.message)}}
-async function resetDay(){if(!confirm('Reset today? Download the CSV report first if you need today’s numbers. All tokens will be cleared.'))return;
-  try{await staffApi('/api/staff/reset-day',{method:'POST',body:'{}'});toast('Day reset ✅');loadStaff()}catch(e){toast(e.message)}}
-async function toggleMenu(id){try{await staffApi('/api/staff/menu/'+id+'/toggle',{method:'POST',body:'{}'});loadStaff()}catch(e){toast(e.message)}}
-async function addMenuItem(){try{await staffApi('/api/staff/menu',{method:'POST',body:JSON.stringify({
-  name:$('newItemName').value,price:Number($('newItemPrice').value),category:$('newItemCategory').value||'Menu',
-  type:$('newItemType').value,popular:!!$('newItemPopular').value})});
-  $('newItemName').value='';$('newItemPrice').value='';toast('Menu item added ✅');loadStaff()}catch(e){toast(e.message)}}
-async function saveSettings(){try{await staffApi('/api/staff/settings',{method:'PUT',body:JSON.stringify({
-  hotelName:$('setHotelName').value,area:$('setArea').value,tagline:$('setTagline').value,
-  avgTableMins:Number($('setAvg').value),eatingMins:Number($('setEating').value),tables:Number($('setTables').value)})});
-  toast('Settings saved ✅');loadStaff()}catch(e){toast(e.message)}}
-async function downloadReport(){
-  try{
-    const r=await fetch('/api/staff/report.csv',{headers:{'x-staff-pin':staffPin}});
-    if(!r.ok)throw new Error('Report download failed');
-    const blob=await r.blob();const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='waitless-daily-report.csv';a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('⬇ Daily report downloaded');
-  }catch(e){toast(e.message)}
+async function loadStaff(silent){
+ if(!S.staffToken)return;
+ try{
+  const data=await api('/api/staff/state',{auth:'staff'});
+  S.staffState=data;
+  if(data.hotel)S.staffHotel=data.hotel;
+  if(S.view==='staff')renderKeepFocus();
+ }catch(e){if(!handleStaff401(e)&&!silent)toast(e.message);}
+}
+async function staffPost(path,body,successMsg){
+ if(S.busy)return null;
+ S.busy=true;
+ try{
+  const data=await api(path,{method:'POST',auth:'staff',body:body||{}});
+  if(successMsg)toast(successMsg);
+  await loadStaff(true);
+  if(S.customer)loadMyToken(true);
+  return data;
+ }catch(e){if(!handleStaff401(e))toast(e.message);return null;}
+ finally{S.busy=false;if(S.view==='staff')renderKeepFocus();}
+}
+function elapsedText(ts){
+ if(!ts)return '';
+ const t=typeof ts==='number'?ts:Date.parse(ts);
+ if(!t||isNaN(t))return '';
+ const m=Math.max(0,Math.floor((Date.now()-t)/60000));
+ return m<1?'just now':m+'m ago';
+}
+function queueCardHtml(t){
+ const paid=t.paymentStatus==='paid-test';
+ const items=Array.isArray(t.items)?t.items:[];
+ const meta=tokenStatusMeta(t);
+ return '<div class="queue-card '+esc(t.status)+'">'
+ +'<div class="head"><b style="font-size:19px">#'+esc(t.number)+' · '+esc(t.name||'Guest')+'</b>'
+ +'<span style="display:flex;gap:6px;flex-wrap:wrap">'
+ +'<span class="tag '+esc(t.status)+'">'+icon(meta.icon,13)+' '+esc(meta.label)+'</span>'
+ +(paid?'<span class="tag priority">'+icon('crown',13)+' PAID PRIORITY</span>':'<span class="tag waiting">Free token</span>')
+ +(t.checkedInEarly?'<span class="tag in">'+icon('pin',13)+' early check-in</span>':'')
+ +'</span></div>'
+ +'<p class="muted" style="margin:9px 0">'+esc(t.partySize||1)+' people'
+ +(t.createdAt?' · booked '+esc(elapsedText(t.createdAt)):'')
+ +(t.status==='waiting'&&t.partiesAhead!=null?' · '+esc(t.partiesAhead)+' ahead':'')
+ +(t.status==='waiting'?' · hold not started':'')
+ +((t.status==='called'||t.status==='priority')&&t.holdExpiresAt
+   ?' · hold left <b data-countdown="'+esc(t.holdExpiresAt)+'">--:--</b>':'')
+ +(items.length?'<br>'+icon('utensils',15)+' '+items.map(i=>esc(i.name||i.id)+' ×'+esc(i.qty)).join(', ')
+   +' · <b>'+money(t.total)+'</b>'+(paid?' (test payment done)':''):'')
+ +'</p>'
+ +'<div class="row">'
+ +'<button class="btn small teal" data-action="staff-token" data-op="seated" data-id="'+esc(t.id)+'">'+icon('check',15)+' Seated</button>'
+ +'<button class="btn small danger" data-action="staff-token" data-op="no-show" data-id="'+esc(t.id)+'">No-show</button>'
+ +'<button class="btn small ghost" data-action="staff-token" data-op="cancel" data-id="'+esc(t.id)+'">Cancel</button>'
+ +'</div></div>';
+}
+function staffConsoleHtml(){
+ const st=S.staffState||{};
+ const h=st.hotel||S.staffHotel||{};
+ const queue=Array.isArray(st.queue)?st.queue:(Array.isArray(st.tokens)?st.tokens:[]);
+ const active=queue.filter(t=>['waiting','called','priority','checked-in','priority-checked-in'].indexOf(t.status)>=0);
+ const counts=st.counts||{};
+ const kitchen=Array.isArray(st.kitchen)?st.kitchen:[];
+ const menu=Array.isArray(h.menu)?h.menu:[];
+ const waiting=counts.waiting!=null?counts.waiting:active.filter(t=>t.status==='waiting').length;
+ const called=counts.called!=null?counts.called:active.filter(t=>t.status==='called'||t.status==='priority').length;
+ const kpi=(label,val,hero)=>'<div class="kpi '+(hero?'hero-kpi':'')+'"><b>'+esc(val)+'</b><span>'+esc(label)+'</span></div>';
+ const crowdNow=String(h.crowdOverride||'auto').toLowerCase();
+ const crowdOpts=[['auto','Auto'],['less','Less'],['moderate','Moderate'],['busy','Busy'],['full','Full']];
+ return '<section class="view">'
+ +'<div class="greet"><div class="eyebrow">'+icon('briefcase',14)+' TokenTable Staff'+(S.staffMaster?' · Master':'')+'</div>'
+ +'<h1>'+esc(h.name||'Staff console')+'</h1>'
+ +'<p>'+(h.area?esc(h.area)+' · ':'')+'Live queue, kitchen and crowd control.</p></div>'
+ +'<div class="card" style="margin-top:18px">'
+ +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">'
+ +'<h3 style="margin:0">'+icon('chart',19)+' Today at a glance</h3>'
+ +'<span style="display:flex;gap:8px;flex-wrap:wrap">'
+ +'<button class="btn small ghost" data-action="staff-csv">'+icon('download',15)+' Daily report CSV</button>'
+ +'<button class="btn small ghost" data-action="staff-logout">'+icon('logout',15)+' Staff logout</button></span></div>'
+ +'<div class="kpis" style="margin-top:16px">'
+ +kpi('Issued today',counts.issued!=null?counts.issued:queue.length,true)
+ +kpi('Waiting now',waiting)
+ +kpi('Called / priority',called)
+ +kpi('Seated',counts.seated!=null?counts.seated:0)
+ +kpi('Pre-booked (test)',money(counts.preBookedValue!=null?counts.preBookedValue:counts.revenue||0),true)
+ +kpi('No-shows',counts.noShows!=null?counts.noShows:0)
+ +kpi('Avg wait',counts.avgWaitMins!=null?counts.avgWaitMins+'m':'—')
+ +kpi('Guests seated',counts.guestsSeated!=null?counts.guestsSeated:'—')
+ +'</div>'
+ +'<button class="btn gold wide big" data-action="staff-next" style="margin-top:17px" '+(S.busy?'disabled':'')+'>'
+ +icon('bell',21)+' Next Table — call front token</button>'
+ +'<p class="muted" style="text-align:center;margin:9px 0 0">Free token gets a 10-min hold · paid priority token gets 30 min and stays valid while next tokens are called.</p>'
+ +'<div class="row" style="margin-top:13px">'
+ +'<button class="btn small '+(h.paused?'teal':'ghost')+'" data-action="staff-pause">'+icon(h.paused?'play':'pause',15)+' '
+ +(h.paused?'Resume booking':'Pause booking')+'</button>'
+ +'<button class="btn small danger" data-action="staff-reset">'+icon('refresh',15)+' Reset day</button>'
+ +'</div>'
+ +'<label>Crowd override</label><div class="seg" role="group" aria-label="Crowd override">'
+ +crowdOpts.map(o=>'<button class="'+(crowdNow===o[0]?'on':'')+'" data-action="staff-crowd" data-level="'+o[0]+'" aria-pressed="'+(crowdNow===o[0])+'">'+o[1]+'</button>').join('')
+ +'</div></div>'
+ +'<div class="grid staff" style="margin-top:18px"><div>'
+ +'<div class="card"><h3>'+icon('users',19)+' Live queue board ('+active.length+' active)</h3>'
+ +(active.length?active.map(queueCardHtml).join('')
+   :'<div class="empty">'+icon('check',32)+'<br><b>Queue clear</b><br>No active tokens right now.</div>')
+ +'</div>'
+ +'<div class="card" style="margin-top:18px"><h3>'+icon('utensils',19)+' Kitchen pre-book summary</h3>'
+ +(kitchen.length?kitchen.map(i=>'<div class="kitchen-row"><div class="grow"><b>'+esc(i.name||i.id)+'</b>'
+    +'<br><span class="muted">'+esc(i.tokens!=null?i.tokens+' token'+(Number(i.tokens)===1?'':'s'):'')
+    +(i.value!=null?' · '+money(i.value):'')+'</span></div><b style="font-size:24px">×'+esc(i.qty!=null?i.qty:0)+'</b></div>').join('')
+   :'<p class="muted">No pre-booked items in the active queue.</p>')
+ +'</div></div><div>'
+ +'<div class="card"><h3>'+icon('ticket',19)+' Add walk-in</h3>'
+ +'<label for="walkName">Name</label><input id="walkName" placeholder="Walk-in name">'
+ +'<div class="row"><div><label for="walkParty">Party size</label><input id="walkParty" type="number" min="1" max="20" value="2"></div>'
+ +'<div><label for="walkMobile">Mobile (optional)</label><input id="walkMobile" inputmode="numeric" placeholder="10-digit"></div></div>'
+ +'<button class="btn small teal" data-action="staff-walkin" style="margin-top:15px">'+icon('plus',15)+' Add walk-in token</button></div>'
+ +'<div class="card" style="margin-top:18px"><h3>'+icon('utensils',19)+' Menu manager</h3>'
+ +(menu.length?menu.map(m=>'<div class="staff-menu-row"><div class="grow"><b>'+esc(m.name)+'</b> '
+    +'<span class="muted">'+money(m.price)+(m.category?' · '+esc(m.category):'')+' · '+esc(m.type||'veg')+'</span>'
+    +(m.bestseller?' <span class="badge pop">'+icon('flame',11)+' Bestseller</span>':'')
+    +(m.soldOut?' <span class="badge sold">Sold out</span>':'')
+    +'</div><button class="switch soldout '+(m.soldOut?'on':'')+'" data-action="staff-menu-toggle" data-id="'+esc(m.id)+'" '
+    +'role="switch" aria-checked="'+!!m.soldOut+'" aria-label="Sold out toggle for '+esc(m.name)+'"><i></i></button></div>').join('')
+   :'<p class="muted">Menu will appear here once loaded.</p>')
+ +'<label for="newItemName">New item name</label><input id="newItemName" placeholder="e.g. Lemon Rice">'
+ +'<div class="row"><div><label for="newItemPrice">Price ₹</label><input id="newItemPrice" type="number" min="0" placeholder="120"></div>'
+ +'<div><label for="newItemCategory">Category</label><input id="newItemCategory" placeholder="Meals"></div></div>'
+ +'<div class="row"><div><label for="newItemType">Type</label><select id="newItemType"><option value="veg">Veg</option><option value="non-veg">Non-veg</option></select></div>'
+ +'<div><label for="newItemPrep">Prep mins</label><input id="newItemPrep" type="number" min="1" max="90" value="10"></div></div>'
+ +'<label for="newItemDesc">Description</label><input id="newItemDesc" placeholder="Short tasty description">'
+ +'<button class="btn small teal" data-action="staff-menu-add" style="margin-top:15px">'+icon('plus',15)+' Add menu item</button></div>'
+ +'<div class="card" style="margin-top:18px"><h3>'+icon('clock',19)+' Hotel settings</h3>'
+ +'<div class="row"><div><label for="setOpen">Open time</label><input id="setOpen" value="'+esc(h.openTime||'')+'" placeholder="11:00 AM"></div>'
+ +'<div><label for="setClose">Close time</label><input id="setClose" value="'+esc(h.closeTime||'')+'" placeholder="3:30 PM"></div></div>'
+ +'<label for="setLunch">Lunch timings</label><input id="setLunch" value="'+esc(h.lunchTimings||'')+'" placeholder="Lunch 11 AM – 3:30 PM">'
+ +'<div class="row"><div><label for="setTables">Tables</label><input id="setTables" type="number" min="1" max="500" value="'+esc(h.tables!=null?h.tables:'')+'"></div>'
+ +'<div><label for="setAvg">Avg mins / table</label><input id="setAvg" type="number" min="1" max="120" value="'+esc(h.avgTableMins!=null?h.avgTableMins:'')+'"></div>'
+ +'<div><label for="setEating">Eating mins</label><input id="setEating" type="number" min="5" max="120" value="'+esc(h.eatingMins!=null?h.eatingMins:'')+'"></div></div>'
+ +'<button class="btn small teal" data-action="staff-settings" style="margin-top:15px">'+icon('check',15)+' Save settings</button></div>'
+ +'</div></div></section>';
+}
+async function downloadCsv(){
+ try{
+  const r=await fetch('/api/staff/report.csv',{headers:{Authorization:'Bearer '+S.staffToken}});
+  if(r.status===401){handleStaff401({status:401});return;}
+  if(!r.ok)throw new Error('Report download failed ('+r.status+')');
+  const blob=await r.blob();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='tokentable-daily-report.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2500);
+  toast('Daily report downloaded.');
+ }catch(e){toast(e.message);}
 }
 
-/* ---------------------------------------------------------------- boot */
-applyLang();
-loadState();loadMyToken();
-setInterval(()=>{loadState();loadMyToken();if(staffPin&&!$('viewStaff').classList.contains('hidden'))loadStaff()},3000);
-setInterval(()=>{if(myToken&&myToken.status==='called')renderMyToken()},1000);
+/* ---------------- events (delegated) ---------------- */
+document.addEventListener('click',async ev=>{
+ const el=ev.target.closest('[data-action]');
+ if(ev.target.id==='sheetBack'){closeSheet();return;}
+ if(!el)return;
+ const a=el.dataset.action;
+ if(a==='nav'){
+  const v=el.dataset.view;
+  if(v==='staff'){go('staff');return;}
+  if(!S.customer){S.view='auth';render();if(v!=='hotels')toast('Login first to continue.');return;}
+  go(v);return;
+ }
+ if(a==='lang'||a==='set-lang'){
+  lang=a==='set-lang'?el.dataset.lang:(lang==='ta'?'en':'ta');
+  localStorage.setItem('tokentable_lang',lang);renderKeepFocus();return;
+ }
+ if(a==='auth-tab'){S.authTab=el.dataset.tab;render();return;}
+ if(a==='hotel-filter'){S.filter=el.dataset.filter;renderKeepFocus();return;}
+ if(a==='open-hotel'){openHotel(el.dataset.id);return;}
+ if(a==='break'){S.breakMins=Number(el.dataset.mins);renderKeepFocus();return;}
+ if(a==='party'){S.partySize=Number(el.dataset.n);renderKeepFocus();return;}
+ if(a==='menu-cat'){S.menuCat=el.dataset.cat;renderKeepFocus();return;}
+ if(a==='qty'){
+  const id=el.dataset.id,d=Number(el.dataset.d);
+  S.cart[id]=clamp((S.cart[id]||0)+d,0,20);
+  if(!S.cart[id])delete S.cart[id];
+  renderKeepFocus();return;
+ }
+ if(a==='token-only'){
+  if(cartCount()>0&&!confirm('You have food in the cart. Token-only is free with a 10-min hold and will NOT pre-book the food. Continue with token only?'))return;
+  createToken(false);return;
+ }
+ if(a==='open-pay'){openPaySheet();return;}
+ if(a==='pay-method'){S.payMethod=el.dataset.method;openPaySheet();return;}
+ if(a==='confirm-pay'){createToken(true);return;}
+ if(a==='close-sheet'){closeSheet();return;}
+ if(a==='checkin'){tokenAction('checkin');return;}
+ if(a==='cancel-token'){
+  if(confirm('Cancel this token?'+(S.myToken&&S.myToken.paymentStatus==='paid-test'?' Your test payment was simulated — no real money to refund.':'')))
+   tokenAction('cancel');
+  return;
+ }
+ if(a==='notify'){
+  if(!('Notification' in window)){toast('Browser notifications are not supported here. Keep this page open — it vibrates when called.');return;}
+  const p=await Notification.requestPermission();
+  toast(p==='granted'?'Alerts on — we will notify you when your token is called.'
+                     :'Alerts not enabled. Keep this page open for your call.');
+  renderKeepFocus();return;
+ }
+ if(a==='share'){
+  const t=S.myToken;if(!t)return;
+  const text='TokenTable token #'+t.number+' at '+(t.hotelName||'hotel')+' — '+tokenStatusMeta(t).label
+   +(t.status==='waiting'&&t.partiesAhead!=null?' · '+t.partiesAhead+' parties ahead':'')
+   +' · Skip the queue. Save your lunch.';
+  try{
+   if(navigator.share){await navigator.share({title:'TokenTable token',text:text,url:location.href});}
+   else{await navigator.clipboard.writeText(text+' '+location.href);toast('Token status copied.');}
+  }catch(e){/* share cancelled */}
+  return;
+ }
+ if(a==='logout'){logout();return;}
+ /* staff */
+ if(a==='pin-key'){
+  const k=el.dataset.key;
+  if(k==='C')S.staffPinEntry='';
+  else if(k==='⌫')S.staffPinEntry=S.staffPinEntry.slice(0,-1);
+  else if(S.staffPinEntry.length<8)S.staffPinEntry+=k;
+  renderKeepFocus();
+  const inp=$('staffPinInput');if(inp)inp.value=S.staffPinEntry;
+  return;
+ }
+ if(a==='staff-login'){staffLogin();return;}
+ if(a==='staff-logout'){staffLogout();return;}
+ if(a==='staff-next'){
+  const data=await staffPost('/api/staff/next',{});
+  if(data&&data.token)toast('Token #'+data.token.number+' called — '
+   +(data.token.status==='priority'?'30-min priority hold started.':'10-min hold started.'));
+  else if(data)toast('Next token called.');
+  return;
+ }
+ if(a==='staff-token'){
+  const op=el.dataset.op,id=el.dataset.id;
+  const label=op==='seated'?'seated':op==='no-show'?'marked no-show':'cancelled';
+  staffPost('/api/staff/'+op,{tokenId:id,id:id},'Token '+label+'.');
+  return;
+ }
+ if(a==='staff-walkin'){
+  const name=($('walkName').value||'').trim();
+  if(name.length<2){toast('Enter the walk-in guest name.');return;}
+  const mobile=normalizeMobile($('walkMobile').value);
+  const data=await staffPost('/api/staff/walkin',
+   {name:name,partySize:Number($('walkParty').value)||2,party:Number($('walkParty').value)||2,mobile:mobile||undefined});
+  if(data&&data.token)toast('Walk-in token #'+data.token.number+' added.');
+  return;
+ }
+ if(a==='staff-pause'){
+  const paused=!(S.staffState&&S.staffState.hotel&&S.staffState.hotel.paused);
+  staffPost('/api/staff/pause',{paused:paused},paused?'Token booking paused.':'Token booking resumed.');
+  return;
+ }
+ if(a==='staff-crowd'){
+  const level=el.dataset.level;
+  staffPost('/api/staff/crowd',{level:level,crowdOverride:level},
+   level==='auto'?'Crowd set to Auto.':'Crowd override: '+level+'.');
+  return;
+ }
+ if(a==='staff-menu-toggle'){
+  const id=el.dataset.id;
+  staffPost('/api/staff/menu/toggle',{itemId:id,id:id},'Menu updated.');
+  return;
+ }
+ if(a==='staff-menu-add'){
+  const name=($('newItemName').value||'').trim();
+  const price=Number($('newItemPrice').value);
+  if(name.length<2){toast('Enter the new item name.');return;}
+  if(!(price>=0)||$('newItemPrice').value===''){toast('Enter a valid price.');return;}
+  staffPost('/api/staff/menu/add',{
+   name:name,price:price,category:($('newItemCategory').value||'Menu').trim()||'Menu',
+   type:$('newItemType').value,prepMins:Number($('newItemPrep').value)||10,
+   description:($('newItemDesc').value||'').trim()
+  },'Menu item added.');
+  return;
+ }
+ if(a==='staff-settings'){
+  staffPost('/api/staff/settings',{
+   openTime:$('setOpen').value.trim(),closeTime:$('setClose').value.trim(),
+   lunchTimings:$('setLunch').value.trim(),
+   tables:Number($('setTables').value)||undefined,
+   avgTableMins:Number($('setAvg').value)||undefined,
+   eatingMins:Number($('setEating').value)||undefined
+  },'Hotel settings saved.');
+  return;
+ }
+ if(a==='staff-reset'){
+  if(confirm('Reset today for this hotel? Download the CSV report first if you need today\u2019s numbers. All tokens will be cleared.'))
+   staffPost('/api/staff/reset',{},'Day reset. Fresh queue started.');
+  return;
+ }
+ if(a==='staff-csv'){downloadCsv();return;}
+});
+document.addEventListener('input',ev=>{
+ const id=ev.target.id;
+ if(id==='hotelSearch'){S.search=ev.target.value;renderKeepFocus();}
+ if(id==='menuSearch'){S.menuSearch=ev.target.value;renderKeepFocus();}
+ if(id==='travelMins'){S.travelMins=clamp(Number(ev.target.value)||0,0,120);renderKeepFocus();}
+ if(id==='staffPinInput'){S.staffPinEntry=ev.target.value.replace(/\D/g,'').slice(0,8);}
+});
+document.addEventListener('change',ev=>{
+ if(ev.target.id==='hotelSort'){S.sort=ev.target.value;renderKeepFocus();}
+ if(ev.target.id==='staffHotelSel'){S.staffLoginHotelId=ev.target.value;}
+});
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape')closeSheet();
+ if(ev.key==='Enter'&&ev.target.id==='staffPinInput'){ev.preventDefault();staffLogin();}
+});
+
+/* ---------------- countdown ticker (1s, text-only updates) ---------------- */
+function tickCountdowns(){
+ document.querySelectorAll('[data-countdown]').forEach(el=>{
+  const raw=el.dataset.countdown;
+  const end=/^\d+$/.test(raw)?Number(raw):Date.parse(raw);
+  if(!end||isNaN(end)){el.textContent='--:--';return;}
+  const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+  el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  el.classList.toggle('danger',left<=60);
+  el.classList.toggle('warn',left>60&&left<=180);
+ });
+}
+setInterval(tickCountdowns,1000);
+
+/* ---------------- polling (4.5s, paused when tab hidden) ---------------- */
+setInterval(()=>{
+ if(document.hidden)return;
+ if(S.view==='hotels'&&S.customer)loadHotels(true);
+ else if(S.view==='detail'&&S.customer){refreshDetail(true);loadMyToken(true);}
+ else if(S.view==='token'&&S.customer)loadMyToken(true);
+ else if(S.view==='staff'&&S.staffToken)loadStaff(true);
+ else if(S.customer)loadMyToken(true);
+},4500);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)return;
+ if(S.view==='hotels')loadHotels(true);
+ if(S.view==='detail')refreshDetail(true);
+ if(S.view==='token')loadMyToken(true);
+ if(S.view==='staff'&&S.staffToken)loadStaff(true);
+});
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+ render();
+ if(S.customerToken){
+  try{
+   const data=await api('/api/auth/me',{auth:'customer'});
+   S.customer=data.customer||data;
+   S.view='hotels';render();
+   loadHotels(false);loadMyToken(true);
+   return;
+  }catch(e){
+   if(e.status===401){S.customerToken='';localStorage.removeItem('waitless_customer_token');}
+   else if(S.staffToken){S.view='staff';render();loadStaff(false);return;}
+  }
+ }
+ if(S.staffToken){S.view='staff';render();loadStaff(false);return;}
+ S.view='auth';render();
+})();
 </script>
 </body>
 </html>
