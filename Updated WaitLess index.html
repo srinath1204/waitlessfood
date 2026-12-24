@@ -1,0 +1,1740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>WaitLess Restaurants — Lunch Queue Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#eef3f1; --surface:#ffffff; --surface2:#e3ece8; --ink:#10231f; --muted:#4f6d65;
+    --line:#d3e0da; --teal:#0b7a6e; --teal-deep:#075e54; --lime:#c8f169; --lime-ink:#2c4a12;
+    --coral:#e8502f; --amber:#f5a400; --amber-ink:#4a3200; --green:#1d9d57; --green-bg:#dcf5e5;
+    --yellow-bg:#fff0cf; --red:#d63a2a; --red-bg:#ffe3de;
+    --wa:#075e54; --wa-bg:#e7f3ec; --wa-bubble:#dcf8c6;
+    --shadow:0 18px 40px rgba(16,55,48,.13); --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1512; --surface:#122019; --surface2:#1a2c23; --ink:#eaf5f0; --muted:#9db8ae;
+      --line:#264034; --teal:#2bbfa8; --teal-deep:#0e3d36; --lime:#c8f169; --lime-ink:#223d0e;
+      --green-bg:#123524; --yellow-bg:#3d2f0e; --red-bg:#3d1a14;
+      --wa-bg:#0e241d; --wa-bubble:#14532d; --shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  h1,h2,h3,.display{font-family:"Bricolage Grotesque","Manrope",sans-serif;line-height:1.05;margin:0}
+  button{font:inherit;cursor:pointer;min-height:44px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 64px}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 6px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px}
+  .brand .mark{width:38px;height:38px;border-radius:11px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:19px}
+  .brand small{display:block;font-family:"Manrope",sans-serif;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:var(--surface);
+    border:1px solid var(--line);font-weight:700;font-size:13px;min-height:36px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  .lang-toggle{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .lang-toggle button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;color:var(--muted);min-height:36px}
+  .lang-toggle button.on{background:var(--teal);color:#fff}
+
+  .hero{display:grid;grid-template-columns:1.25fr .85fr;gap:22px;padding:26px 0 8px;align-items:start}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}}
+  .hero h1{font-size:clamp(36px,6.5vw,60px);font-weight:800;letter-spacing:-.01em}
+  .hero h1 .hl{background:var(--lime);color:var(--lime-ink);padding:0 12px;border-radius:14px;display:inline-block;transform:rotate(-1deg)}
+  .hero p{font-size:clamp(16px,2.4vw,19px);color:var(--muted);line-height:1.55;margin:16px 0 20px;font-weight:600}
+  .hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:0;border-radius:14px;padding:13px 20px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,background .15s;text-decoration:none}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--teal);color:#fff}
+  .btn-primary:hover{background:var(--teal-deep)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .btn-lime{background:var(--lime);color:var(--lime-ink)}
+  .btn-coral{background:var(--coral);color:#fff}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+  .budget{background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:22px}
+  .budget h2{font-size:20px;font-weight:800}
+  .budget .sub{color:var(--muted);font-weight:600;font-size:13.5px;margin:5px 0 14px;line-height:1.5}
+  .break-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 15px;font-weight:800;font-size:14px}
+  .chip.on{border-color:var(--teal);background:var(--surface2);box-shadow:inset 0 0 0 1px var(--teal)}
+  .timeline{display:flex;height:34px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  .timeline div{display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;min-width:0;overflow:hidden;white-space:nowrap;transition:width .5s ease}
+  .seg-travel{background:#5b8def}.seg-wait{background:var(--amber);color:var(--amber-ink)}.seg-food{background:var(--coral)}.seg-eat{background:var(--teal)}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-top:13px;font-size:13.5px;font-weight:700}
+  .legend span{display:flex;justify-content:space-between;gap:8px}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:7px;flex:none;position:relative;top:2px}
+  .budget-total{margin-top:15px;background:var(--surface2);border-radius:16px;padding:13px 15px;font-weight:800;font-size:15px;line-height:1.5}
+  .budget-total b{color:var(--teal)}
+  .budget-total .over{color:var(--red)}
+
+  .section{margin-top:40px}
+  .section h2{font-size:clamp(26px,4vw,36px);font-weight:800}
+  .section .lede{color:var(--muted);font-weight:600;font-size:16px;line-height:1.6;max-width:720px;margin:10px 0 0}
+
+  /* restaurants */
+  .rest-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+  @media(max-width:820px){.rest-grid{grid-template-columns:1fr}}
+  .rest{text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:19px;color:var(--ink);width:100%}
+  .rest.on{border-color:var(--teal);box-shadow:var(--shadow),inset 0 0 0 1px var(--teal)}
+  .rest-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .rest h3{font-size:21px;font-weight:800}
+  .rest .cuisine{color:var(--muted);font-weight:700;font-size:13.5px;margin-top:3px}
+  .crowd{flex:none;font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;white-space:nowrap}
+  .crowd.green{background:var(--green-bg);color:var(--green)}
+  .crowd.yellow{background:var(--yellow-bg);color:var(--amber-ink)}
+  @media (prefers-color-scheme: dark){.crowd.yellow{color:#ffd27a}.crowd.green{color:#6fe3a5}}
+  .crowd.red{background:var(--red-bg);color:var(--red)}
+  @media (prefers-color-scheme: dark){.crowd.red{color:#ff9a8a}}
+  .rest-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}
+  @media(max-width:480px){.rest-metrics{grid-template-columns:1fr 1fr}}
+  .rest-metrics div{background:var(--surface2);border-radius:13px;padding:9px 6px;text-align:center}
+  .rest-metrics .v{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px}
+  .rest-metrics .k{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .rest-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .rest-total{font-weight:800;font-size:15px}
+  .rest-total b{color:var(--teal)}
+  .fit{font-size:12.5px;font-weight:800;padding:7px 11px;border-radius:999px}
+  .fit.ok{background:var(--lime);color:var(--lime-ink)}
+  .fit.tight{background:var(--yellow-bg);color:var(--amber-ink)}
+  @media (prefers-color-scheme: dark){.fit.tight{color:#ffd27a}}
+  .fit.over{background:var(--red-bg);color:var(--red)}
+  @media (prefers-color-scheme: dark){.fit.over{color:#ff9a8a}}
+  .best-tag{display:inline-block;background:var(--teal);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;margin-bottom:8px}
+
+  /* board */
+  .board{margin-top:26px;background:var(--ink);color:#eaf5f0;border-radius:26px;padding:24px;box-shadow:var(--shadow);
+    display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:20px;align-items:center}
+  @media (prefers-color-scheme: dark){.board{background:#06100c;border:1px solid var(--line)}}
+  .board .label{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8fd8c8;margin-bottom:8px}
+  .serving-nums{display:flex;gap:10px;flex-wrap:wrap}
+  .serving-nums span{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(34px,5vw,48px);font-weight:800;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:4px 16px}
+  .serving-nums span.me{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+  .board .big{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(30px,4.5vw,42px);font-weight:800}
+  .board .sub{color:#a9c6bb;font-weight:600;font-size:13px;margin-top:2px}
+  @media(max-width:760px){.board{grid-template-columns:1fr 1fr}.board .now{grid-column:1/-1}}
+
+  .demo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;align-items:start}
+  @media(max-width:940px){.demo{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:22px}
+  .card h2{font-size:22px;font-weight:800}
+  .card .hint{color:var(--muted);font-weight:600;font-size:14px;line-height:1.5;margin:6px 0 0}
+  .view-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--teal);background:var(--surface2);padding:5px 10px;border-radius:999px;margin-bottom:10px}
+  .field-label{font-weight:800;font-size:13px;margin:20px 0 9px}
+  .name-input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font:inherit;
+    font-weight:700;background:var(--surface);color:var(--ink);min-height:48px}
+  .name-input:focus{outline:2px solid var(--teal);outline-offset:1px}
+  .party-row{display:flex;gap:8px;flex-wrap:wrap}
+  .full{width:100%;justify-content:center;margin-top:14px;font-size:16px;padding:15px}
+  .link-btn{background:none;border:0;color:var(--coral);font-weight:800;font-size:14px;padding:10px;margin-top:6px}
+
+  /* menu */
+  .menu{display:flex;flex-direction:column;gap:9px}
+  .dish{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .dish.soldout{opacity:.55}
+  .dish-main{flex:1;min-width:0}
+  .dish-main b{font-size:15px}
+  .dish-main span{display:block;color:var(--muted);font-weight:600;font-size:12.5px;margin-top:2px}
+  .veg-dot{display:inline-block;width:11px;height:11px;border:2px solid var(--green);border-radius:3px;position:relative;top:1px;margin-right:6px}
+  .veg-dot::after{content:"";position:absolute;inset:1.5px;border-radius:50%;background:var(--green)}
+  .veg-dot.nonveg{border-color:var(--red)} .veg-dot.nonveg::after{background:var(--red)}
+  .dish-price{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:17px;white-space:nowrap}
+  .avail{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .avail.yes{background:var(--green-bg);color:var(--green)}
+  @media (prefers-color-scheme: dark){.avail.yes{color:#6fe3a5}}
+  .avail.no{background:var(--red-bg);color:var(--red)}
+  @media (prefers-color-scheme: dark){.avail.no{color:#ff9a8a}}
+  .qty{display:flex;align-items:center;gap:4px;flex:none}
+  .qty button{width:38px;height:38px;min-height:38px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);
+    color:var(--ink);font-weight:800;font-size:18px;display:grid;place-items:center;padding:0}
+  .qty button.add{background:var(--teal);border-color:var(--teal);color:#fff}
+  .qty button[disabled]{opacity:.35;cursor:not-allowed}
+  .qty .n{min-width:24px;text-align:center;font-weight:800;font-size:16px}
+  @media(max-width:480px){.dish{flex-wrap:wrap}.qty{margin-left:auto}}
+
+  .cart-box{margin-top:15px;background:var(--surface2);border-radius:16px;padding:14px 16px;font-weight:700;font-size:14.5px;line-height:1.6}
+  .cart-box .row{display:flex;justify-content:space-between;gap:12px}
+  .cart-box .grand{font-size:17px;font-weight:800;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+  .cart-box .grand b{color:var(--teal)}
+  .kitchen-note{margin-top:12px;border:1.5px dashed var(--teal);border-radius:16px;padding:12px 14px;font-weight:700;font-size:14px;line-height:1.55}
+  .kitchen-note b{color:var(--teal)}
+
+  .pay-options{display:flex;flex-direction:column;gap:9px}
+  .pay-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--ink);border-radius:16px;padding:13px 15px}
+  .pay-opt.on{border-color:var(--teal);background:var(--surface2);box-shadow:inset 0 0 0 1px var(--teal)}
+  .pay-opt .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);flex:none;margin-top:2px;position:relative}
+  .pay-opt.on .radio{border-color:var(--teal)}
+  .pay-opt.on .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--teal)}
+  .pay-opt b{font-size:15px}
+  .pay-opt span{display:block;color:var(--muted);font-weight:600;font-size:13px;margin-top:2px;line-height:1.45}
+  .pay-opt .amt{margin-left:auto;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:17px;color:var(--teal);white-space:nowrap}
+  .demo-note{color:var(--muted);font-weight:700;font-size:12.5px;margin-top:9px}
+
+  /* token */
+  .token-card{margin-top:18px;border:2px dashed var(--teal);border-radius:20px;padding:18px;text-align:center;background:var(--surface2)}
+  .token-card .tlabel{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .token-num{font-family:"Bricolage Grotesque",sans-serif;font-size:72px;font-weight:800;line-height:1;color:var(--teal)}
+  .token-meta{font-weight:800;font-size:15px;margin-top:4px}
+  .wait-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+  .wait-grid div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 6px}
+  .wait-grid .v{font-family:"Bricolage Grotesque",sans-serif;font-size:20px;font-weight:800}
+  .wait-grid .k{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+  .progress{height:10px;background:var(--line);border-radius:999px;margin-top:16px;overflow:hidden}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#35c9a7);border-radius:999px;transition:width .6s ease;width:0%}
+  .leave-note{margin-top:12px;font-weight:800;font-size:15px;line-height:1.55}
+  .leave-note span{color:var(--teal)}
+  .hold-status{display:none;margin-top:14px;background:var(--surface);border:1.5px dashed var(--amber);
+    border-radius:16px;padding:13px 15px;font-weight:700;font-size:14.5px;line-height:1.6;text-align:left}
+  .hold-status.show{display:block}
+  .hold-status b{color:var(--teal)}
+  .order-summary{margin-top:15px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 15px;font-weight:700;font-size:14px;line-height:1.65}
+  .order-summary .row{display:flex;justify-content:space-between;gap:12px}
+  .order-summary .grand{border-top:1px solid var(--line);margin-top:7px;padding-top:7px;font-weight:800}
+  .hold-banner{display:none;margin-top:16px;background:var(--amber);color:var(--amber-ink);border-radius:16px;
+    padding:16px;font-weight:800;font-size:16px;text-align:center;line-height:1.5}
+  .hold-banner.show{display:block;animation:pop .45s ease}
+  .hold-count{font-family:"Bricolage Grotesque",sans-serif;font-size:44px;font-weight:800;line-height:1.1}
+  .seated-banner{display:none;margin-top:16px;background:var(--lime);color:var(--lime-ink);border-radius:16px;
+    padding:16px;font-weight:800;font-size:16px;text-align:center;line-height:1.55}
+  .seated-banner.show{display:block;animation:pop .45s ease}
+  .rejected-banner{display:none;margin-top:16px;background:var(--red-bg);color:var(--red);border-radius:16px;
+    padding:16px;font-weight:800;font-size:15.5px;text-align:center;line-height:1.55}
+  @media (prefers-color-scheme: dark){.rejected-banner{color:#ff9a8a}}
+  .rejected-banner.show{display:block;animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+  /* whatsapp */
+  .wa{margin-top:18px;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+  .wa-head{background:var(--wa);color:#fff;padding:11px 15px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14.5px}
+  .wa-head .avatar{width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font-size:16px;flex:none}
+  .wa-head small{display:block;font-weight:600;opacity:.8;font-size:12px}
+  .wa-body{background:var(--wa-bg);padding:14px;min-height:92px;max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .bubble{background:var(--wa-bubble);border-radius:4px 14px 14px 14px;padding:10px 13px;font-size:14px;
+    font-weight:600;line-height:1.5;max-width:92%;box-shadow:0 1px 2px rgba(0,0,0,.12);animation:pop .35s ease}
+  .bubble .time{display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:3px}
+  .wa-empty{color:var(--muted);font-weight:600;font-size:13.5px;text-align:center;padding:12px 6px;line-height:1.5}
+  .notify-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-weight:800;font-size:14.5px}
+  .switch{position:relative;width:54px;height:32px;flex:none}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+  .switch i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+  .switch i::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:4px;left:4px;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .switch input:checked + i{background:#25d366}
+  .switch input:checked + i::after{left:26px}
+
+  /* staff */
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .controls .btn{justify-content:center}
+  .auto-row{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--surface2);border-radius:16px;padding:12px 14px;flex-wrap:wrap}
+  .auto-row .grow{flex:1;min-width:150px}
+  .auto-row b{font-size:14.5px}
+  .auto-row p{margin:2px 0 0;color:var(--muted);font-weight:600;font-size:13px;line-height:1.5}
+  .auto-bar{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:10px;display:none}
+  .auto-bar i{display:block;height:100%;width:0;background:var(--amber)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--surface2);border-radius:16px;padding:13px;text-align:center}
+  .stat .v{font-family:"Bricolage Grotesque",sans-serif;font-size:25px;font-weight:800}
+  .stat .k{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .queue{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .qrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:11px 14px;background:var(--surface)}
+  .qrow.me{border-color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--amber)}
+  .qrow.called{border-color:var(--coral);box-shadow:inset 0 0 0 1.5px var(--coral)}
+  .qnum{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;min-width:56px;height:44px;flex:none;
+    display:grid;place-items:center;border-radius:12px;background:var(--surface2);padding:0 8px}
+  .qrow.me .qnum{background:var(--amber);color:var(--amber-ink)}
+  .qrow.called .qnum{background:var(--coral);color:#fff}
+  .qmain{flex:1;min-width:0}
+  .qmain b{font-size:15px}
+  .qmain span{display:block;color:var(--muted);font-weight:600;font-size:13px}
+  .qtag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+  .qtag.next{background:var(--amber);color:var(--amber-ink)}
+  .qtag.you{background:var(--coral);color:#fff}
+  .qtag.called{background:var(--coral);color:#fff}
+  .qempty{text-align:center;color:var(--muted);font-weight:700;padding:22px 10px;line-height:1.6}
+  .rule-box{margin-top:16px;background:var(--yellow-bg);border-radius:16px;padding:14px 16px;font-weight:700;font-size:14.5px;line-height:1.6;color:var(--amber-ink)}
+  @media (prefers-color-scheme: dark){.rule-box{color:#ffd27a}}
+  .rule-box b{font-size:15.5px}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+  @media(max-width:940px){.steps{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px}
+  .step .n{width:40px;height:40px;border-radius:12px;background:var(--lime);color:var(--lime-ink);
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:19px;display:grid;place-items:center;margin-bottom:12px}
+  .step h3{font-size:18px;font-weight:800;margin-bottom:6px}
+  .step p{margin:0;color:var(--muted);font-weight:600;line-height:1.6;font-size:14.5px}
+  .pitch{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:20px}
+  @media(max-width:820px){.pitch{grid-template-columns:1fr}}
+  .pitch-card{background:var(--teal-deep);color:#eafaf4;border-radius:22px;padding:22px}
+  @media (prefers-color-scheme: dark){.pitch-card{border:1px solid var(--line)}}
+  .pitch-card h3{font-size:20px;font-weight:800;margin-bottom:10px}
+  .pitch-card p{margin:0 0 12px;line-height:1.65;font-weight:600;color:#c4e8dc;font-size:15px}
+  .pitch-card .script{background:rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;font-style:italic;color:#fff}
+  .price-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px}
+  .price-row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
+  .price-row:last-child{border-bottom:0}
+  .price-row small{display:block;color:var(--muted);font-weight:600;font-size:13px;margin-top:2px}
+  .price-row .amt{font-family:"Bricolage Grotesque",sans-serif;font-size:20px;font-weight:800;color:var(--teal);white-space:nowrap}
+  .foot{margin-top:40px;color:var(--muted);font-weight:600;font-size:13.5px;text-align:center;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,90px);background:var(--ink);color:#fff;padding:14px 20px;border-radius:16px;
+    font-weight:800;font-size:15px;box-shadow:var(--shadow);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
+  @media (prefers-color-scheme: dark){.toast{background:#eaf5f0;color:#10231f}}
+  .toast.show{transform:translate(-50%,0)}
+  /* presenter guide */
+  .guide{position:sticky;top:8px;z-index:40;margin-top:22px;background:var(--ink);color:#eaf5f0;
+    border-radius:18px;padding:13px 16px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  @media (prefers-color-scheme: dark){.guide{background:#06100c;border:1px solid var(--line)}}
+  .guide .g-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8fd8c8;white-space:nowrap}
+  .guide .g-step{flex:1;min-width:210px;background:none;border:0;color:#fff;text-align:left;font-weight:800;
+    font-size:15.5px;line-height:1.4;padding:4px 0;min-height:0}
+  .guide .g-step small{display:block;color:#a9c6bb;font-weight:700;font-size:12.5px}
+  .guide .g-dots{display:flex;gap:6px;flex-wrap:wrap}
+  .guide .g-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;
+    background:rgba(255,255,255,.1);color:#a9c6bb;border:1.5px solid rgba(255,255,255,.18)}
+  .guide .g-dot.done{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+  .guide .g-dot.now{border-color:var(--lime);color:#fff;box-shadow:0 0 0 3px rgba(200,241,105,.25)}
+  .guide .g-close{background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:10px;width:36px;height:36px;min-height:36px;font-weight:800}
+  @media(max-width:640px){
+    .guide{gap:8px;padding:10px 12px;top:6px;flex-wrap:nowrap}
+    .guide .g-title,.guide .g-dots{display:none}
+    .guide .g-step{min-width:0;font-size:14px}
+    .guide .g-step small{font-size:11.5px}
+  }
+  .section,#demo,#hotels,#owner{scroll-margin-top:104px}
+  .guide-mini{margin-top:22px}
+  .guide-mini button{background:var(--surface);border:1.5px dashed var(--teal);color:var(--teal);
+    border-radius:999px;padding:9px 16px;font-weight:800;font-size:13.5px}
+
+  /* staff extras */
+  .owner-strip{margin-top:12px;background:var(--surface2);border-radius:16px;padding:12px 15px;
+    font-weight:800;font-size:14.5px;line-height:1.65}
+  .owner-strip b{color:var(--teal)}
+  .kitchen-box{margin-top:12px;border:1.5px dashed var(--teal);border-radius:16px;padding:13px 15px;font-weight:700;font-size:14px;line-height:1.65}
+  .kitchen-box b{color:var(--teal)}
+  .menu-ctl{display:flex;flex-direction:column;gap:8px}
+  .menu-ctl-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+  .menu-ctl-row .nm{flex:1;min-width:0;font-weight:800;font-size:14px}
+  .menu-ctl-row .nm small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+  .avail-btn{border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:12.5px;min-height:38px;white-space:nowrap}
+  .avail-btn.yes{background:var(--green-bg);color:var(--green)}
+  @media (prefers-color-scheme: dark){.avail-btn.yes{color:#6fe3a5}}
+  .avail-btn.no{background:var(--red-bg);color:var(--red)}
+  @media (prefers-color-scheme: dark){.avail-btn.no{color:#ff9a8a}}
+
+  /* owner section */
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+  @media(max-width:820px){.ba{grid-template-columns:1fr}}
+  .ba-card{border-radius:22px;padding:22px;border:1px solid var(--line);background:var(--surface)}
+  .ba-card.with{background:var(--teal-deep);color:#eafaf4;border-color:transparent}
+  @media (prefers-color-scheme: dark){.ba-card.with{border:1px solid var(--line)}}
+  .ba-card h3{font-size:20px;font-weight:800;margin-bottom:12px}
+  .ba-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+  .ba-card li{display:flex;gap:10px;font-weight:700;font-size:15px;line-height:1.5;color:var(--muted)}
+  .ba-card.with li{color:#c4e8dc}
+  .ba-card li .ic{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800}
+  .ba-card .ic.x{background:var(--red-bg);color:var(--red)}
+  .ba-card .ic.ok{background:var(--lime);color:var(--lime-ink)}
+  .roi{margin-top:14px;background:var(--ink);color:#eaf5f0;border-radius:26px;padding:26px;box-shadow:var(--shadow);
+    display:grid;grid-template-columns:1.15fr 1fr;gap:28px}
+  @media (prefers-color-scheme: dark){.roi{background:#06100c;border:1px solid var(--line)}}
+  @media(max-width:820px){.roi{grid-template-columns:1fr}}
+  .roi h3{font-size:24px;font-weight:800}
+  .roi .roi-sub{color:#a9c6bb;font-weight:600;line-height:1.6;margin:8px 0 18px;font-size:14.5px}
+  .roi label{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
+  .roi label output{color:var(--lime);font-family:"Bricolage Grotesque",sans-serif;font-size:17px}
+  .roi input[type=range]{width:100%;accent-color:var(--lime);height:32px;cursor:pointer}
+  .roi-result{align-self:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-radius:20px;padding:22px;text-align:center}
+  .roi-result .r-label{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8fd8c8}
+  .roi-result .r-big{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(38px,6vw,54px);font-weight:800;
+    color:var(--lime);line-height:1.1;margin:6px 0}
+  .roi-result p{margin:8px 0 0;color:#c4e8dc;font-weight:700;line-height:1.65;font-size:14.5px}
+  .roi-result p b{color:#fff}
+  .roi-note{grid-column:1/-1;color:#8faea3;font-weight:600;font-size:13px;line-height:1.6;margin:0}
+
+  /* standee + pilot + faq */
+  .pitch2{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin-top:14px;align-items:stretch}
+  @media(max-width:820px){.pitch2{grid-template-columns:1fr}}
+  .standee-wrap{background:var(--surface2);border:1px solid var(--line);border-radius:22px;padding:22px;
+    display:flex;flex-direction:column;align-items:center;gap:14px}
+  .standee{background:#fff;color:#10231f;border-radius:18px;padding:20px 18px 16px;text-align:center;width:min(280px,100%);
+    box-shadow:0 16px 34px rgba(16,55,48,.22);transform:rotate(-1.2deg)}
+  .standee .s-brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px}
+  .standee .s-hotel{font-weight:800;color:#0b7a6e;font-size:14px;margin:2px 0 12px}
+  .standee .s-qr{display:flex;justify-content:center;min-height:150px;align-items:center}
+  .standee .s-qr img,.standee .s-qr canvas{border-radius:8px}
+  .standee .s-scan{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px;margin-top:12px;line-height:1.3}
+  .standee .s-sub{color:#4f6d65;font-weight:700;font-size:12.5px;margin-top:5px;line-height:1.5}
+  .standee-cap{color:var(--muted);font-weight:700;font-size:13.5px;text-align:center;line-height:1.6;max-width:340px;margin:0}
+  .pilot-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px}
+  .pilot-card h3{font-size:20px;font-weight:800;margin-bottom:14px}
+  .pilot-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:13px}
+  .pilot-steps li{display:flex;gap:12px;font-weight:700;font-size:15px;line-height:1.55;color:var(--muted)}
+  .pilot-steps li b{color:var(--ink)}
+  .pilot-steps .when{flex:none;background:var(--lime);color:var(--lime-ink);font-weight:800;font-size:12px;
+    border-radius:999px;padding:5px 10px;height:fit-content;white-space:nowrap}
+  .faq{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+  .faq details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 18px}
+  .faq summary{font-weight:800;font-size:15.5px;padding:13px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-family:"Bricolage Grotesque",sans-serif;font-size:22px;color:var(--teal);flex:none}
+  .faq details[open] summary::after{content:"–"}
+  .faq details p{margin:0 0 15px;color:var(--muted);font-weight:600;line-height:1.65;font-size:14.5px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand"><span class="mark">⏱</span><span>WaitLess<small data-en="Restaurant Lunch Demo" data-ta="Restaurant Lunch Demo">Restaurant Lunch Demo</small></span></div>
+    <div class="top-actions">
+      <span class="pill"><span class="dot"></span><span data-en="Lunch rush · Live crowd" data-ta="Lunch rush · Live crowd">Lunch rush · Live crowd</span></span>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="langEn" class="on" type="button">EN</button>
+        <button id="langTa" type="button">தமிழ்</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1><span data-en="1 hour lunch." data-ta="1 hour lunch.">1 hour lunch.</span><br>
+        <span class="hl" data-en="Zero standing." data-ta="Zero standing.">Zero standing.</span></h1>
+      <p data-en="Check which nearby hotel has less crowd, take a token from your office, pre-book your food, and walk in when your token is called. The 5-minute hold starts only then — token 10 gets its 5 minutes only after token 9 is done and token 10 is called, never while you are still waiting behind others. Miss that hold and the token auto-cancels."
+         data-ta="Pakathula endha hotel-la crowd kammi-nu check pannunga, office-la irundhe token edunga, food pre-book pannunga, token call panna correct time-ku vaanga. 5-nimisham hold appodhaan start aagum — token 10-na, token 9 mudinju token 10 call panna apram dhaan adhu 5 nimisham; munnadi tokens irukkum bodhu hold start aagaadhu. Andha hold miss panna token auto-cancel.">
+         Check which nearby hotel has less crowd, take a token from your office, pre-book your food, and walk in when your token is called. The 5-minute hold starts only then — token 10 gets its 5 minutes only after token 9 is done and token 10 is called, never while you are still waiting behind others. Miss that hold and the token auto-cancels.</p>
+      <div class="hero-cta">
+        <a href="#hotels" class="btn btn-primary" data-en="Check live crowd ↓" data-ta="Live crowd check pannunga ↓">Check live crowd ↓</a>
+        <button class="btn btn-ghost" id="heroAuto" type="button" data-en="▶ Run auto demo" data-ta="▶ Auto demo paaka">▶ Run auto demo</button>
+        <a href="#owner" class="btn btn-ghost" data-en="Hotel owner? See the gains ↓" data-ta="Hotel owner-a? Gains paarunga ↓">Hotel owner? See the gains ↓</a>
+      </div>
+    </div>
+    <div class="budget" aria-label="Lunch time budget">
+      <h2 data-en="Will lunch fit your break?" data-ta="Lunch unga break-kulla mudiyuma?">Will lunch fit your break?</h2>
+      <p class="sub" id="budgetSub"></p>
+      <div class="break-chips" id="breakChips"></div>
+      <div class="timeline" id="timeline" aria-hidden="true"></div>
+      <div class="legend" id="legend"></div>
+      <div class="budget-total" id="budgetTotal"></div>
+    </div>
+  </section>
+
+  <!-- Presenter guide (for showing a hotel owner) -->
+  <div class="guide" id="demoGuide" aria-label="Owner demo guide">
+    <span class="g-title" data-en="🎤 Owner demo" data-ta="🎤 Owner demo">🎤 Owner demo</span>
+    <button class="g-step" id="guideStep" type="button"></button>
+    <div class="g-dots" id="guideDots" aria-hidden="true"></div>
+    <button class="g-close" id="guideClose" type="button" aria-label="Hide demo guide">×</button>
+  </div>
+  <div class="guide-mini" id="guideMini" style="display:none">
+    <button type="button" id="guideShow" data-en="🎤 Show owner demo guide" data-ta="🎤 Owner demo guide kaattu">🎤 Show owner demo guide</button>
+  </div>
+
+  <!-- Restaurants -->
+  <section class="section" id="hotels">
+    <h2 data-en="1 · Pick the less-crowded hotel" data-ta="1 · Crowd kammi-yaana hotel pick pannunga">1 · Pick the less-crowded hotel</h2>
+    <p class="lede" data-en="Live crowd, table wait and food time — combined into one honest number: your total lunch time. Demo hotels near a sample office."
+       data-ta="Live crowd, table wait, food time — ellame serthu ore honest number: unga total lunch time. Sample office pakathula irukkura demo hotels.">
+       Live crowd, table wait and food time — combined into one honest number: your total lunch time. Demo hotels near a sample office.</p>
+    <div class="rest-grid" id="restGrid"></div>
+  </section>
+
+  <!-- Live board -->
+  <section class="board" aria-label="Live seating board">
+    <div class="now">
+      <div class="label" data-en="Now seating" data-ta="Ippo seating">Now seating</div>
+      <div class="serving-nums" id="servingNums"></div>
+      <div class="sub" id="boardHotel" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <div class="label" data-en="Next token" data-ta="Adutha token">Next token</div>
+      <div class="big" id="nextUp">—</div>
+      <div class="sub" id="nextUpSub"></div>
+    </div>
+    <div>
+      <div class="label" data-en="Parties waiting" data-ta="Wait pandra parties">Parties waiting</div>
+      <div class="big" id="waitingCount">0</div>
+      <div class="sub" data-en="online + walk-in, one fair queue" data-ta="online + walk-in, ore queue">online + walk-in, one fair queue</div>
+    </div>
+    <div>
+      <div class="label" data-en="Join now, table in ≈" data-ta="Ippo join panna, table ≈">Join now, table in ≈</div>
+      <div class="big" id="joinWait">—</div>
+      <div class="sub" data-en="live estimate, updates as tables free up" data-ta="live estimate, table free aaga update aagum">live estimate, updates as tables free up</div>
+    </div>
+  </section>
+
+  <div class="demo" id="demo">
+    <!-- Customer -->
+    <section class="card" aria-label="Customer view">
+      <span class="view-tag" data-en="Customer view" data-ta="Customer view">Customer view</span>
+      <h2 id="custTitle"></h2>
+      <p class="hint" data-en="Token + food pre-book together. Kitchen starts only when you are near or checked in, so food is fresh and nothing is wasted."
+         data-ta="Token + food pre-book serthu. Neenga near vandha illa check-in panna dhaan kitchen start aagum, so food fresh, waste illa.">
+         Token + food pre-book together. Kitchen starts only when you are near or checked in, so food is fresh and nothing is wasted.</p>
+
+      <div id="joinForm">
+        <div class="field-label" data-en="2 · Your name &amp; party size" data-ta="2 · Unga peru &amp; evlo peru">2 · Your name &amp; party size</div>
+        <input class="name-input" id="custName" type="text" value="Srinath" maxlength="24" autocomplete="name" aria-label="Your name">
+        <div class="party-row" id="partyRow" style="margin-top:10px"></div>
+
+        <div class="field-label" id="menuLabel"></div>
+        <div class="menu" id="menuList"></div>
+        <div class="cart-box" id="cartBox"></div>
+        <div class="kitchen-note" id="kitchenNote"></div>
+
+        <div class="field-label" data-en="4 · Payment option" data-ta="4 · Payment option">4 · Payment option</div>
+        <div class="pay-options" id="payOptions"></div>
+        <p class="demo-note" data-en="Demo payment UI only — no real payment is taken on this page."
+           data-ta="Demo payment UI dhaan — indha page-la real payment edhuvum illa.">
+           Demo payment UI only — no real payment is taken on this page.</p>
+
+        <button class="btn btn-lime full" id="joinBtn" type="button"></button>
+      </div>
+
+      <div id="myToken" style="display:none">
+        <div class="token-card">
+          <div class="tlabel" data-en="Your token" data-ta="Unga token">Your token</div>
+          <div class="token-num" id="myNum">R12</div>
+          <div class="token-meta" id="myMeta"></div>
+          <div class="wait-grid">
+            <div><div class="v" id="myAhead">–</div><div class="k" data-en="Ahead of you" data-ta="Unga munnadi">Ahead of you</div></div>
+            <div><div class="v" id="myWait">–</div><div class="k" data-en="Table in" data-ta="Table time">Table in</div></div>
+            <div><div class="v" id="myLeave">–</div><div class="k" data-en="Leave office" data-ta="Office-la kelambunga">Leave office</div></div>
+          </div>
+          <div class="progress"><i id="myProgress"></i></div>
+          <div class="leave-note" id="leaveNote"></div>
+          <div class="hold-status" id="holdStatus"></div>
+          <div class="order-summary" id="orderSummary"></div>
+        </div>
+        <div class="hold-banner" id="holdBanner"></div>
+        <div class="seated-banner" id="seatedBanner"></div>
+        <div class="rejected-banner" id="rejectedBanner"></div>
+        <button class="btn btn-primary full" id="checkinBtn" type="button"></button>
+        <div style="text-align:center"><button class="link-btn" id="cancelBtn" type="button"></button></div>
+      </div>
+
+      <div class="notify-row">
+        <span data-en="WhatsApp alerts" data-ta="WhatsApp alerts">WhatsApp alerts</span>
+        <label class="switch"><input type="checkbox" id="notifyToggle" checked aria-label="WhatsApp alerts"><i></i></label>
+      </div>
+      <div class="wa" aria-label="WhatsApp alert preview">
+        <div class="wa-head"><span class="avatar">🍽</span><span><span id="waHotel">Hotel</span><small>online · WhatsApp Business</small></span></div>
+        <div class="wa-body" id="waBody"></div>
+      </div>
+    </section>
+
+    <!-- Staff -->
+    <section class="card" aria-label="Restaurant staff view">
+      <span class="view-tag" data-en="Restaurant staff view" data-ta="Hotel staff view">Restaurant staff view</span>
+      <h2 data-en="One tap per table." data-ta="Table-ku ore tap.">One tap per table.</h2>
+      <p class="hint" data-en="Staff tap “Next table” when a table frees up. Only when that next token is called does its 5-minute hold start (token 9 done → token 10 called → then 5 minutes); tokens still waiting behind others have no countdown. If the called party doesn't arrive, their token auto-cancels. Try it — watch your token move."
+         data-ta="Table free aana staff “Next table” tap pannuvanga. Adutha token call panna appodhaan adhu 5-nimisham hold start aagum (token 9 mudinju → token 10 call → apram 5 nimisham); munnadi tokens irukkura token-ku countdown illa. Call panna party varala-na avanga token auto-cancel. Try pannunga — unga token move aaguradha paarunga.">
+         Staff tap “Next table” when a table frees up. Only when that next token is called does its 5-minute hold start (token 9 done → token 10 called → then 5 minutes); tokens still waiting behind others have no countdown. If the called party doesn't arrive, their token auto-cancels. Try it — watch your token move.</p>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="nextBtn" type="button" data-en="⏭ Next table" data-ta="⏭ Adutha table">⏭ Next table</button>
+        <button class="btn btn-ghost" id="walkinBtn" type="button" data-en="🚶 Add walk-in party" data-ta="🚶 Walk-in party add">🚶 Add walk-in party</button>
+        <button class="btn btn-ghost" id="noshowBtn" type="button" data-en="⏱ Simulate 5-min no-show" data-ta="⏱ 5-min no-show simulate">⏱ Simulate 5-min no-show</button>
+        <button class="btn btn-ghost" id="resetBtn" type="button" data-en="↺ Reset demo" data-ta="↺ Demo reset">↺ Reset demo</button>
+      </div>
+
+      <div class="auto-row">
+        <div class="grow">
+          <b data-en="Auto demo" data-ta="Auto demo">Auto demo</b>
+          <p data-en="Tables free up every 5 seconds — good for showing a hotel owner hands-free. It pauses while your table is being held."
+             data-ta="5 second-ku oru table free aagum — owner-ku hands-free-a kaatta super. Unga table hold-la irukkum bodhu pause aagum.">
+             Tables free up every 5 seconds — good for showing a hotel owner hands-free. It pauses while your table is being held.</p>
+          <div class="auto-bar" id="autoBar"><i id="autoBarFill"></i></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="autoToggle" aria-label="Auto demo"><i></i></label>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="v" id="statSeated">–</div><div class="k" data-en="Seated today" data-ta="Inniku seated">Seated today</div></div>
+        <div class="stat"><div class="v" id="statWaiting">–</div><div class="k" data-en="Waiting" data-ta="Waiting">Waiting</div></div>
+        <div class="stat"><div class="v" id="statPrebook">–</div><div class="k" data-en="Food pre-booked" data-ta="Food pre-booked">Food pre-booked</div></div>
+        <div class="stat"><div class="v" id="statNoshow">–</div><div class="k" data-en="No-shows cancelled" data-ta="No-show cancelled">No-shows cancelled</div></div>
+      </div>
+
+      <div class="owner-strip" id="ownerStrip"></div>
+
+      <div class="rule-box" id="ruleBox"></div>
+
+      <div class="field-label" data-en="Live queue" data-ta="Live queue">Live queue</div>
+      <div class="queue" id="queueList"></div>
+
+      <div class="field-label" data-en="Kitchen heads-up" data-ta="Kitchen heads-up">Kitchen heads-up</div>
+      <div class="kitchen-box" id="kitchenBox"></div>
+
+      <div class="field-label" data-en="Menu control — tap to mark sold out / available" data-ta="Menu control — sold out / available mark panna tap pannunga">Menu control — tap to mark sold out / available</div>
+      <p class="hint" style="margin-bottom:12px" data-en="Item finished? One tap here and customers see “Sold out” instantly — no disappointed orders at the table."
+         data-ta="Item mudinjiducha? Inga ore tap, customer-ku udane “Sold out” theriyum — table-la disappointment illa.">
+         Item finished? One tap here and customers see “Sold out” instantly — no disappointed orders at the table.</p>
+      <div class="menu-ctl" id="menuCtl"></div>
+    </section>
+  </div>
+
+  <!-- How it works -->
+  <section class="section">
+    <h2 data-en="How it works" data-ta="Eppadi work aagum">How it works</h2>
+    <p class="lede" data-en="This is not delivery. Swiggy/Zomato solve food coming to you — WaitLess solves you going to the hotel and back inside your lunch break."
+       data-ta="Idhu delivery illa. Swiggy/Zomato food unga kitta varradha solve pannum — WaitLess neenga hotel poi lunch break-kulla thirumba varradha solve pannum.">
+       This is not delivery. Swiggy/Zomato solve food coming to you — WaitLess solves you going to the hotel and back inside your lunch break.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div>
+        <h3 data-en="Check the crowd" data-ta="Crowd check pannunga">Check the crowd</h3>
+        <p data-en="From the office, see nearby hotels: green ≈ 5 min table wait, yellow ≈ 15, red 25+. Total lunch time is shown, not just the wait."
+           data-ta="Office-la irundhe pakathu hotels paarunga: green ≈ 5 nimisham wait, yellow ≈ 15, red 25+. Wait mattum illa, total lunch time-um theriyum.">
+           From the office, see nearby hotels: green ≈ 5 min table wait, yellow ≈ 15, red 25+. Total lunch time is shown, not just the wait.</p></div>
+      <div class="step"><div class="n">2</div>
+        <h3 data-en="Token + pre-book food" data-ta="Token + food pre-book">Token + pre-book food</h3>
+        <p data-en="Take a token, pick from the live menu (sold-out items are marked), and choose: pay at the hotel, small UPI advance, or pay full by UPI."
+           data-ta="Token edunga, live menu-la pick pannunga (sold-out mark aagum), apram choose: hotel-la pay, chinna UPI advance, illa full UPI pay.">
+           Take a token, pick from the live menu (sold-out items are marked), and choose: pay at the hotel, small UPI advance, or pay full by UPI.</p></div>
+      <div class="step"><div class="n">3</div>
+        <h3 data-en="Arrive when called" data-ta="Call panna vaanga">Arrive when called</h3>
+        <p data-en="WhatsApp alert when you are near. Example: you are token 10 — while token 9 is still ahead, no hold runs. Token 9 finishes, token 10 is called, and only then your 5 minutes start. No arrival in those 5 minutes, token auto-cancels for the next party."
+           data-ta="Near vandha WhatsApp alert. Example: neenga token 10 — token 9 munnadi irukkum bodhu hold start aagaadhu. Token 9 mudinju, token 10 call panna, appodhaan unga 5 nimisham start. Andha 5 nimishathula varala-na token auto-cancel, adutha party-ku table.">
+           WhatsApp alert when you are near. Example: you are token 10 — while token 9 is still ahead, no hold runs. Token 9 finishes, token 10 is called, and only then your 5 minutes start. No arrival in those 5 minutes, token auto-cancels for the next party.</p></div>
+      <div class="step"><div class="n">4</div>
+        <h3 data-en="Eat, back on time" data-ta="Saaptutu, time-ku back">Eat, back on time</h3>
+        <p data-en="Kitchen starts when you check in, so food is hot and fast. Travel + wait + food + eating fits inside the 1-hour break."
+           data-ta="Check-in panna kitchen start aagum, so food hot + fast. Travel + wait + food + eating 1-hour break-kulla mudiyum.">
+           Kitchen starts when you check in, so food is hot and fast. Travel + wait + food + eating fits inside the 1-hour break.</p></div>
+    </div>
+  </section>
+
+  <!-- Owner gains -->
+  <section class="section" id="owner">
+    <h2 data-en="What the hotel owner gains" data-ta="Hotel owner-ku enna gain">What the hotel owner gains</h2>
+    <p class="lede" data-en="The queue at your door is not demand you keep — it is demand you lose. Office customers who see a crowd walk to the next hotel, and they rarely come back to check."
+       data-ta="Vaasal-la nikkira queue neenga keep pandra demand illa — neenga lose pandra demand. Crowd paathu office customer adutha hotel poiruvaanga, thirumba vandhu check panna maataanga.">
+       The queue at your door is not demand you keep — it is demand you lose. Office customers who see a crowd walk to the next hotel, and they rarely come back to check.</p>
+
+    <div class="ba">
+      <div class="ba-card">
+        <h3 data-en="Lunch rush today" data-ta="Inniku lunch rush">Lunch rush today</h3>
+        <ul>
+          <li><span class="ic x">✕</span><span data-en="Customers stand at the door, guess the wait, and many walk away" data-ta="Customer vaasal-la ninnu wait guess panni, pala peru poiruvaanga">Customers stand at the door, guess the wait, and many walk away</span></li>
+          <li><span class="ic x">✕</span><span data-en="Staff answer “table irukka?” phone calls in the middle of service" data-ta="Service naduvula staff “table irukka?” phone call answer pannanum">Staff answer “table irukka?” phone calls in the middle of service</span></li>
+          <li><span class="ic x">✕</span><span data-en="Food order starts only after seating — table blocked 15 extra minutes" data-ta="Ukkaandha apram dhaan food order — table 15 nimisham extra block">Food order starts only after seating — table blocked 15 extra minutes</span></li>
+          <li><span class="ic x">✕</span><span data-en="A no-show or a slow table quietly eats the whole lunch peak" data-ta="No-show illa slow table lunch peak-aye saaptudum">A no-show or a slow table quietly eats the whole lunch peak</span></li>
+        </ul>
+      </div>
+      <div class="ba-card with">
+        <h3 data-en="Lunch rush with WaitLess" data-ta="WaitLess-oda lunch rush">Lunch rush with WaitLess</h3>
+        <ul>
+          <li><span class="ic ok">✓</span><span data-en="Crowd is visible from the office — customers join before leaving their desk" data-ta="Office-la irundhe crowd theriyum — desk-la irundhe token eduppaanga">Crowd is visible from the office — customers join before leaving their desk</span></li>
+          <li><span class="ic ok">✓</span><span data-en="Food pre-booked, kitchen gets a heads-up — faster table turnover" data-ta="Food pre-booked, kitchen-ku heads-up — table seekiram free aagum">Food pre-booked, kitchen gets a heads-up — faster table turnover</span></li>
+          <li><span class="ic ok">✓</span><span data-en="Hold starts only when a token is called (9 done → 10 called → 5 minutes), then auto-cancel — no table sits empty waiting" data-ta="Token call panna dhaan hold start (9 mudinju → 10 call → 5 nimisham), apram auto-cancel — table empty-a wait pannaadhu">Hold starts only when a token is called (9 done → 10 called → 5 minutes), then auto-cancel — no table sits empty waiting</span></li>
+          <li><span class="ic ok">✓</span><span data-en="Staff work: one tap when a table frees up. Nothing else changes" data-ta="Staff velai: table free aana ore tap. Vera edhuvum maaradhu">Staff work: one tap when a table frees up. Nothing else changes</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="roi" aria-label="Owner revenue estimate">
+      <div>
+        <h3 data-en="Try it with your hotel's numbers" data-ta="Unga hotel numbers vechu try pannunga">Try it with your hotel's numbers</h3>
+        <p class="roi-sub" data-en="Move the sliders to match your lunch. This estimates what happens if WaitLess brings back just half the customers who currently walk away seeing the queue."
+           data-ta="Unga lunch-ku match panna sliders move pannunga. Queue paathu poara customer-la paadhi peru thirumba vandha enna aagum-nu estimate idhu.">
+           Move the sliders to match your lunch. This estimates what happens if WaitLess brings back just half the customers who currently walk away seeing the queue.</p>
+        <label><span data-en="Lunch customers per day" data-ta="Oru naal lunch customers">Lunch customers per day</span> · <output id="roiCustOut"></output></label>
+        <input type="range" id="roiCust" min="40" max="300" step="10" value="120" aria-label="Lunch customers per day">
+        <label><span data-en="Average bill per customer" data-ta="Customer-ku average bill">Average bill per customer</span> · <output id="roiBillOut"></output></label>
+        <input type="range" id="roiBill" min="80" max="400" step="10" value="160" aria-label="Average bill per customer">
+        <label><span data-en="Walk away seeing the queue" data-ta="Queue paathu poaravanga">Walk away seeing the queue</span> · <output id="roiWalkOut"></output></label>
+        <input type="range" id="roiWalk" min="5" max="40" step="1" value="15" aria-label="Percent who walk away">
+      </div>
+      <div class="roi-result" id="roiResult"></div>
+      <p class="roi-note" data-en="Estimate only, using the numbers above and 26 lunch days a month. The free 3-day pilot measures your real tokens, walk-aways saved and no-shows — then you decide with data, not promises."
+         data-ta="Estimate dhaan, mela numbers + maasathuku 26 lunch days vechu. Free 3-day pilot-la unga real tokens, saved walk-aways, no-shows measure pannalam — apram promise illa, data vechu decide pannunga.">
+         Estimate only, using the numbers above and 26 lunch days a month. The free 3-day pilot measures your real tokens, walk-aways saved and no-shows — then you decide with data, not promises.</p>
+    </div>
+  </section>
+
+  <!-- Owner pitch -->
+  <section class="section">
+    <h2 data-en="Selling it to a hotel owner" data-ta="Hotel owner-ku sell pandradhu">Selling it to a hotel owner</h2>
+    <div class="pitch">
+      <div class="pitch-card">
+        <h3 data-en="Your 30-second pitch" data-ta="Unga 30-second pitch">Your 30-second pitch</h3>
+        <p class="script">“Sir, lunch time-la office pasanga queue paathutu vera hotel poiruvaanga. Indha system-la avanga office-la irundhe crowd paathu token eduthu, food-um pre-book panni, table call panna correct time-ku varuvaanga. 5 nimisham varala-na token cancel, table adutha aaluku. Neenga ‘Next table’ tap panna podhum. Demo kaatava?”</p>
+        <p data-en="Then open this page: pick the green hotel, pre-book a meals, take the token, tap Next table until your token is called, and show the 5-minute hold starting only at that call and counting down. Owners believe what they can touch."
+           data-ta="Apram indha page open pannunga: green hotel pick panni, meals pre-book panni, token eduthu, Unga token call aagura varaikkum Next table tap panni, call panna appodhaan 5-nimisham hold start aagi countdown aaguradha kaatunga. Owner thottu paatha dhaan nambavaanga.">
+           Then open this page: pick the green hotel, pre-book a meals, take the token, tap Next table until your token is called, and show the 5-minute hold starting only at that call and counting down. Owners believe what they can touch.</p>
+        <button class="btn btn-lime" id="copyPitch" type="button" data-en="📋 Copy WhatsApp pitch to send after" data-ta="📋 Apram anuppa WhatsApp pitch copy pannunga">📋 Copy WhatsApp pitch to send after</button>
+      </div>
+      <div class="price-card">
+        <h3 style="font-size:20px;font-weight:800;margin-bottom:4px" data-en="Price to test" data-ta="Test panna vendiya price">Price to test</h3>
+        <div class="price-row"><span data-en="Mini website + menu page" data-ta="Mini website + menu page">Mini website + menu page<small data-en="One-time setup, first-client offer" data-ta="One-time setup, first-client offer">One-time setup, first-client offer</small></span><span class="amt">₹2,999</span></div>
+        <div class="price-row"><span data-en="Live queue + pre-book + WhatsApp" data-ta="Live queue + pre-book + WhatsApp">Live queue + pre-book + WhatsApp<small data-en="Per hotel, per month" data-ta="Oru hotel-ku, oru maasam">Per hotel, per month</small></span><span class="amt">₹999–1,999</span></div>
+        <div class="price-row"><span data-en="Lunch pilot" data-ta="Lunch pilot">Lunch pilot<small data-en="Free for 3 lunch days, then decide" data-ta="3 lunch days free, apram decide">Free for 3 lunch days, then decide</small></span><span class="amt">₹0</span></div>
+        <div class="price-row"><span data-en="Customer" data-ta="Customer">Customer<small data-en="Free — advance only if fake tokens become a problem" data-ta="Free — fake token problem aana mattum advance">Free — advance only if fake tokens become a problem</small></span><span class="amt">₹0</span></div>
+      </div>
+    </div>
+
+    <div class="pitch2">
+      <div class="standee-wrap">
+        <div class="standee" aria-label="Sample QR standee for the hotel counter">
+          <div class="s-brand">⏱ WaitLess</div>
+          <div class="s-hotel" id="standeeHotel">Sai Veg Mess</div>
+          <div class="s-qr" id="standeeQr"></div>
+          <div class="s-scan" data-en="Scan for your lunch token" data-ta="Lunch token-ku scan pannunga">Scan for your lunch token</div>
+          <div class="s-sub" data-en="No app download · Table alert on WhatsApp · 5-minute hold" data-ta="App download illa · WhatsApp-la table alert · 5-nimisham hold">No app download · Table alert on WhatsApp · 5-minute hold</div>
+        </div>
+        <p class="standee-cap" data-en="This standee sits at your counter and on tables. Walk-ins scan and join the same fair queue as office customers. (Sample QR — your hotel gets its own.)"
+           data-ta="Indha standee counter-layum table-layum irukkum. Walk-in scan panni office customer-oda ore fair queue-la join pannuvaanga. (Sample QR — unga hotel-ku thani QR varum.)">
+           This standee sits at your counter and on tables. Walk-ins scan and join the same fair queue as office customers. (Sample QR — your hotel gets its own.)</p>
+      </div>
+
+      <div class="pilot-card">
+        <h3 data-en="Start with a free 3-day lunch pilot" data-ta="Free 3-day lunch pilot-la start pannunga">Start with a free 3-day lunch pilot</h3>
+        <ul class="pilot-steps">
+          <li><span class="when" data-en="Day 0" data-ta="Day 0">Day 0</span><span data-en="You share: menu photo, number of tables, WhatsApp number. Setup takes about 15 minutes — nothing to install." data-ta="Neenga kudunga: menu photo, evlo tables, WhatsApp number. Setup ≈ 15 nimisham — install edhuvum illa.">You share: menu photo, number of tables, WhatsApp number. Setup takes about 15 minutes — nothing to install.</span></li>
+          <li><span class="when" data-en="Day 1" data-ta="Day 1">Day 1</span><span data-en="QR standee at the counter. Staff learn one thing: tap “Next table” when a table frees up. 5-minute training." data-ta="Counter-la QR standee. Staff-ku ore velai: table free aana “Next table” tap. 5-nimisham training.">QR standee at the counter. Staff learn one thing: tap “Next table” when a table frees up. 5-minute training.</span></li>
+          <li><span class="when" data-en="Days 1–3" data-ta="Days 1–3">Days 1–3</span><span data-en="Real lunch rush, real numbers: tokens taken, pre-booked orders, no-shows auto-cancelled, walk-aways saved." data-ta="Real lunch rush, real numbers: tokens, pre-booked orders, auto-cancel aana no-shows, saved walk-aways.">Real lunch rush, real numbers: tokens taken, pre-booked orders, no-shows auto-cancelled, walk-aways saved.</span></li>
+          <li><span class="when" data-en="Day 4" data-ta="Day 4">Day 4</span><span data-en="You see the report and decide. Continue at ₹999–1,999/month, or stop — no lock-in, no hardware to return." data-ta="Report paathu neenga decide pannunga. ₹999–1,999/maasam continue pannalam, illa stop — lock-in illa, hardware return-um illa.">You see the report and decide. Continue at ₹999–1,999/month, or stop — no lock-in, no hardware to return.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="faq" aria-label="Hotel owner questions">
+      <details>
+        <summary data-en="“Staff-ku extra velai aaguma?” — Will staff get extra work?" data-ta="“Staff-ku extra velai aaguma?”">“Staff-ku extra velai aaguma?” — Will staff get extra work?</summary>
+        <p data-en="One tap per table: “Next table” when a table frees up. No register, no phone calls, no shouting token numbers. Walk-ins join the same queue from the QR standee, so there is only one list to manage."
+           data-ta="Table-ku ore tap: table free aana “Next table”. Register illa, phone call illa, token number kathuradhu illa. Walk-in QR scan panni ore queue-la join pannuvaanga, so ore list dhaan manage pannanum.">
+           One tap per table: “Next table” when a table frees up. No register, no phone calls, no shouting token numbers. Walk-ins join the same queue from the QR standee, so there is only one list to manage.</p>
+      </details>
+      <details>
+        <summary data-en="“Fake token edutha?” — What about fake tokens?" data-ta="“Fake token edutha?”">“Fake token edutha?” — What about fake tokens?</summary>
+        <p data-en="Three protections: the 5-minute auto-cancel frees the table fast, one active token per mobile number, and an optional small UPI advance (20%) if fake tokens ever become a problem. Kitchen cooking starts only on check-in, so no food is wasted."
+           data-ta="Moonu protection: 5-nimisham auto-cancel table-a seekiram free pannum, oru mobile number-ku oru token dhaan, fake token problem aana chinna UPI advance (20%) option irukku. Check-in panna dhaan cooking start, so food waste illa.">
+           Three protections: the 5-minute auto-cancel frees the table fast, one active token per mobile number, and an optional small UPI advance (20%) if fake tokens ever become a problem. Kitchen cooking starts only on check-in, so no food is wasted.</p>
+      </details>
+      <details>
+        <summary data-en="“Customer late-a vandha?” — What if the customer is late?" data-ta="“Customer late-a vandha?”">“Customer late-a vandha?” — What if the customer is late?</summary>
+        <p data-en="That is exactly what the 5-minute rule solves. The 5-minute hold starts only when that customer's token is called — not while earlier tokens are still ahead (token 9 done, token 10 called, then token 10's 5 minutes). WhatsApp reminders go out before the call, and if they still don't arrive the token cancels and the next party sits. Your table never waits empty."
+           data-ta="Adhukku dhaan 5-nimisham rule. Andha customer token call panna appodhaan 5-nimisham hold start — munnadi tokens irukkum bodhu illa (token 9 mudinju, token 10 call, apram token 10-ku 5 nimisham). Call-ku munnadiye WhatsApp reminder pogum, varala-na token cancel, adutha party ukkaarum. Unga table empty-a wait pannaadhu.">
+           That is exactly what the 5-minute rule solves. The 5-minute hold starts only when that customer's token is called — not while earlier tokens are still ahead (token 9 done, token 10 called, then token 10's 5 minutes). WhatsApp reminders go out before the call, and if they still don't arrive the token cancels and the next party sits. Your table never waits empty.</p>
+      </details>
+      <details>
+        <summary data-en="“App install pannanuma?” — Do customers install an app?" data-ta="“App install pannanuma?”">“App install pannanuma?” — Do customers install an app?</summary>
+        <p data-en="No. Customers scan the QR or open your hotel's booking page in any phone browser — token in under a minute. Staff use the same page on any phone already at the counter. No new hardware, no POS change."
+           data-ta="Illa. Customer QR scan panni illa unga hotel booking page open panni, endha phone browser-layum oru nimishathula token edukalam. Staff counter-la irukkura phone-laye adhe page use pannuvaanga. Pudhu hardware illa, POS change-um illa.">
+           No. Customers scan the QR or open your hotel's booking page in any phone browser — token in under a minute. Staff use the same page on any phone already at the counter. No new hardware, no POS change.</p>
+      </details>
+      <details>
+        <summary data-en="“Cost evlo, contract irukka?” — Cost and contract?" data-ta="“Cost evlo, contract irukka?”">“Cost evlo, contract irukka?” — Cost and contract?</summary>
+        <p data-en="First 3 lunch days are a free pilot. After that, ₹999–1,999 per month depending on features, cancel any month. The one-time mini website + menu setup is ₹2,999 as a first-client offer. You pay only if the pilot numbers convince you."
+           data-ta="First 3 lunch days free pilot. Apram features poruthu ₹999–1,999 oru maasam, endha maasamum cancel pannalam. Mini website + menu setup one-time ₹2,999, first-client offer. Pilot numbers convince panna mattum dhaan pay pannuveenga.">
+           First 3 lunch days are a free pilot. After that, ₹999–1,999 per month depending on features, cancel any month. The one-time mini website + menu setup is ₹2,999 as a first-client offer. You pay only if the pilot numbers convince you.</p>
+      </details>
+    </div>
+  </section>
+
+  <p class="foot" data-en="Demo only — hotels, menus, tokens and payments on this page are sample data and reset on refresh. The real version connects one hotel's booking page, menu, kitchen and WhatsApp at a time."
+     data-ta="Idhu demo dhaan — hotels, menu, token, payment ellame sample data, refresh panna reset aagum. Real version oru hotel-oda booking page, menu, kitchen, WhatsApp connect panni start pannalam.">
+     Demo only — hotels, menus, tokens and payments on this page are sample data and reset on refresh. The real version connects one hotel's booking page, menu, kitchen and WhatsApp at a time.</p>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var EAT_MINS = 20, HOLD_SECS = 300;
+
+  function menu(items){ return items.map(function(m){ return {name:m[0], price:m[1], mins:m[2], veg:m[3], avail:m[4], tag:m[5]||""}; }); }
+
+  var RESTAURANTS = [
+    { id:"sai", name:"Sai Veg Mess", cuisine:"South Indian meals · Pure veg", dist:"300 m", travel:4, kitchen:10,
+      prefix:"R", perParty:5, nowSeating:10, nextToken:12, seatedToday:46,
+      waiting:[{id:11,name:"Ravi",party:2,source:"Walk-in",prebook:false}],
+      menu:menu([
+        ["Full meals (banana leaf)",120,10,true,true,"Most ordered"],
+        ["Mini meals",90,8,true,true,""],
+        ["Lemon rice + vadai",70,6,true,true,""],
+        ["Masala dosa",80,9,true,true,""],
+        ["Curd rice",60,5,true,false,""],
+        ["Filter coffee",30,3,true,true,""]
+      ])},
+    { id:"dhaba", name:"Punjabi Dhaba Point", cuisine:"North Indian · Veg & non-veg", dist:"800 m", travel:9, kitchen:16,
+      prefix:"D", perParty:5, nowSeating:7, nextToken:9, seatedToday:31,
+      waiting:[{id:8,name:"Harpreet",party:3,source:"Online",prebook:true,prebookAmt:620}],
+      menu:menu([
+        ["Butter chicken + 2 naan",310,16,false,true,"Most ordered"],
+        ["Paneer butter masala",220,14,true,true,""],
+        ["Jeera rice",140,10,true,true,""],
+        ["Dal tadka",160,12,true,false,""],
+        ["Butter naan (2 pc)",100,6,true,true,""],
+        ["Sweet lassi",80,4,true,true,""]
+      ])},
+    { id:"marina", name:"Marina Biryani House", cuisine:"Biryani & grill · Non-veg", dist:"650 m", travel:7, kitchen:14,
+      prefix:"M", perParty:6, nowSeating:20, nextToken:23, seatedToday:58,
+      waiting:[{id:21,name:"Imran",party:4,source:"Online",prebook:true,prebookAmt:880},
+               {id:22,name:"Deepa",party:2,source:"Walk-in",prebook:false}],
+      menu:menu([
+        ["Chicken biryani",220,14,false,true,"Most ordered"],
+        ["Mutton biryani",320,16,false,false,""],
+        ["Egg biryani",160,12,false,true,""],
+        ["Chicken 65",180,12,false,true,""],
+        ["Veg biryani",150,12,true,true,""],
+        ["Sweet lassi",70,4,true,true,""]
+      ])},
+    { id:"city", name:"City Meals & Tiffin", cuisine:"Meals, parotta, fried rice", dist:"450 m", travel:5, kitchen:12,
+      prefix:"C", perParty:6, nowSeating:15, nextToken:19, seatedToday:52,
+      waiting:[{id:16,name:"Manoj",party:2,source:"Walk-in",prebook:false},
+               {id:17,name:"Anitha",party:3,source:"Online",prebook:true,prebookAmt:390},
+               {id:18,name:"Suren",party:2,source:"Walk-in",prebook:false}],
+      menu:menu([
+        ["Meals (rice + 3 poriyal)",130,12,true,true,"Most ordered"],
+        ["Parotta set (2 pc + salna)",110,10,true,true,""],
+        ["Chicken fried rice",170,13,false,true,""],
+        ["Veg noodles",130,11,true,false,""],
+        ["Chapati + kurma",100,9,true,true,""],
+        ["Masala tea",25,3,true,true,""]
+      ])}
+  ];
+  var INITIAL_RESTAURANTS = JSON.stringify(RESTAURANTS);
+  var WALKINS = [
+    {name:"Karthik",party:2},{name:"Priya",party:3},{name:"Vijay",party:2},
+    {name:"Meena",party:4},{name:"Arun",party:2},{name:"Kavitha",party:3}
+  ];
+
+  var lang = "en", breakMins = 60, selectedId = "sai", partySize = 2;
+  var cart = {};            // dish index -> qty (for selected restaurant)
+  var payMethod = "hotel";  // hotel | advance | full
+  var my = null;            // {restId, id, name, party, items:[{name,price,qty}], total, pay, status: waiting|called|seated|rejected, startAhead}
+  var waMsgs = [], alertStage = 0, noshowCount = 0, walkinIdx = 0;
+  var holdEndsAt = null, holdTimer = null;
+  var autoOn = false, autoTimer = null;
+  var guide = {crowd:false, next:false, hold:false};
+
+  var $ = function(id){ return document.getElementById(id); };
+  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+  var inr = function(n){ return "₹" + n.toLocaleString("en-IN"); };
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function rest(){ return RESTAURANTS.filter(function(r){ return r.id === selectedId; })[0]; }
+  function restById(id){ return RESTAURANTS.filter(function(r){ return r.id === id; })[0]; }
+  function tokenLabel(r, id){ return r.prefix + pad(id); }
+  function joinWait(r){ return r.waiting.length * r.perParty; }
+  function totalLunch(r, wait){ return r.travel + wait + r.kitchen + EAT_MINS; }
+  function crowdOf(wait){ return wait <= 5 ? "green" : (wait <= 12 ? "yellow" : "red"); }
+  function crowdText(wait){
+    var c = crowdOf(wait);
+    if (lang === "ta") return c === "green" ? "🟢 Crowd kammi" : c === "yellow" ? "🟡 Medium crowd" : "🔴 Crowd adhigam";
+    return c === "green" ? "🟢 Less crowd" : c === "yellow" ? "🟡 Medium crowd" : "🔴 Crowded";
+  }
+  function fmtTime(d){
+    var h = d.getHours(), m = d.getMinutes(), ap = h >= 12 ? "PM" : "AM";
+    h = h % 12; if (h === 0) h = 12;
+    return h + ":" + pad(m) + " " + ap;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3400);
+  }
+
+  var audioCtx = null;
+  function beep(){
+    try{
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.frequency.value = 880; g.gain.value = 0.08;
+      o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+      o.stop(audioCtx.currentTime + 0.4);
+    }catch(e){}
+  }
+
+  function waPush(text){
+    if (!$("notifyToggle").checked) return;
+    waMsgs.push({text:text, time:fmtTime(new Date())});
+    renderWa();
+  }
+  function renderWa(){
+    var body = $("waBody");
+    $("waHotel").textContent = (my ? restById(my.restId) : rest()).name;
+    if (!waMsgs.length){
+      body.innerHTML = '<div class="wa-empty">' +
+        (lang === "ta"
+          ? "Token edutha, confirmation + table alert inga varum. 👆 Hotel pick panni token edunga."
+          : "Take a token and your confirmation + table alerts will land here. 👆") + "</div>";
+      return;
+    }
+    body.innerHTML = waMsgs.map(function(m){
+      return '<div class="bubble">' + m.text + '<span class="time">' + m.time + " ✓✓</span></div>";
+    }).join("");
+    body.scrollTop = body.scrollHeight;
+  }
+
+  /* ---------- budget / hero ---------- */
+  function renderBudget(){
+    var r = rest(), wait = (my && my.restId === r.id && my.status === "waiting") ? myWait() : joinWait(r);
+    var total = totalLunch(r, wait);
+    $("budgetSub").textContent = lang === "ta"
+      ? r.name + " — travel + table wait + food ready + eating (" + EAT_MINS + " nimisham)"
+      : r.name + " — travel + table wait + food ready + eating (" + EAT_MINS + " min)";
+    $("breakChips").innerHTML = [45,60,75].map(function(b){
+      return '<button type="button" class="chip' + (b === breakMins ? " on" : "") + '" data-break="' + b + '">' +
+        (lang === "ta" ? b + " nimisham break" : b + " min break") + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-break]"), function(btn){
+      btn.addEventListener("click", function(){ breakMins = parseInt(btn.getAttribute("data-break"),10); renderAll(); });
+    });
+    var segs = [
+      ["seg-travel", r.travel, lang === "ta" ? "Travel" : "Travel"],
+      ["seg-wait", wait, lang === "ta" ? "Table wait" : "Table wait"],
+      ["seg-food", r.kitchen, lang === "ta" ? "Food ready" : "Food ready"],
+      ["seg-eat", EAT_MINS, lang === "ta" ? "Eating" : "Eating"]
+    ];
+    var scale = Math.max(total, breakMins);
+    $("timeline").innerHTML = segs.map(function(s){
+      return '<div class="' + s[0] + '" style="width:' + (s[1]/scale*100) + '%">' + s[1] + "m</div>";
+    }).join("");
+    var colors = ["#5b8def","#f5a400","#e8502f","#0b7a6e"];
+    $("legend").innerHTML = segs.map(function(s,i){
+      return '<span><span><i style="background:' + colors[i] + '"></i>' + s[2] + '</span><b>' + s[1] + " min</b></span>";
+    }).join("");
+    var spare = breakMins - total;
+    $("budgetTotal").innerHTML = spare >= 0
+      ? (lang === "ta"
+          ? "Total lunch ≈ <b>" + total + " nimisham</b> — unga " + breakMins + "-nimisham break-la <b>" + spare + " nimisham spare</b>. ✅"
+          : "Total lunch ≈ <b>" + total + " min</b> — fits your " + breakMins + "-min break with <b>" + spare + " min to spare</b>. ✅")
+      : (lang === "ta"
+          ? "Total lunch ≈ <span class='over'>" + total + " nimisham</span> — " + breakMins + "-nimisham break-ku <span class='over'>" + (-spare) + " nimisham over</span>. Vera hotel paarunga. ⚠️"
+          : "Total lunch ≈ <span class='over'>" + total + " min</span> — <span class='over'>" + (-spare) + " min over</span> your " + breakMins + "-min break. Pick another hotel. ⚠️");
+  }
+
+  /* ---------- restaurants ---------- */
+  function renderRestaurants(){
+    var sorted = RESTAURANTS.slice().sort(function(a,b){
+      return totalLunch(a, joinWait(a)) - totalLunch(b, joinWait(b));
+    });
+    var bestId = sorted[0].id;
+    $("restGrid").innerHTML = sorted.map(function(r){
+      var wait = joinWait(r), total = totalLunch(r, wait), spare = breakMins - total;
+      var fitCls = spare >= 10 ? "ok" : (spare >= 0 ? "tight" : "over");
+      var fitTxt = spare >= 10
+        ? (lang === "ta" ? "✅ Break-kulla mudiyum" : "✅ Fits your break")
+        : spare >= 0
+          ? (lang === "ta" ? "⚠️ Tight — " + spare + " nimisham spare" : "⚠️ Tight — " + spare + " min spare")
+          : (lang === "ta" ? "❌ Break-ku over" : "❌ Over your break");
+      var k = lang === "ta"
+        ? ["Travel","Table wait","Food ready","Queue"]
+        : ["Travel","Table wait","Food ready","In queue"];
+      return '<button type="button" class="rest' + (r.id === selectedId ? " on" : "") + '" data-rest="' + r.id + '">' +
+        (r.id === bestId ? '<span class="best-tag">' + (lang === "ta" ? "★ Best for your break" : "★ Best for your break") + "</span>" : "") +
+        '<div class="rest-top"><div><h3>' + esc(r.name) + '</h3><div class="cuisine">' + esc(r.cuisine) + " · " + r.dist + '</div></div>' +
+        '<span class="crowd ' + crowdOf(wait) + '">' + crowdText(wait) + "</span></div>" +
+        '<div class="rest-metrics">' +
+          "<div><div class='v'>" + r.travel + "m</div><div class='k'>" + k[0] + "</div></div>" +
+          "<div><div class='v'>" + wait + "m</div><div class='k'>" + k[1] + "</div></div>" +
+          "<div><div class='v'>" + r.kitchen + "m</div><div class='k'>" + k[2] + "</div></div>" +
+          "<div><div class='v'>" + r.waiting.length + "</div><div class='k'>" + k[3] + "</div></div>" +
+        "</div>" +
+        '<div class="rest-foot"><span class="rest-total">' +
+          (lang === "ta" ? "Total lunch ≈ <b>" + total + " nimisham</b>" : "Total lunch ≈ <b>" + total + " min</b>") +
+          '</span><span class="fit ' + fitCls + '">' + fitTxt + "</span></div></button>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rest]"), function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-rest");
+        if (id === selectedId) return;
+        if (my && (my.status === "waiting" || my.status === "called")){
+          toast(lang === "ta" ? "Mudhal-la unga token cancel pannunga, apram hotel maathunga" : "Cancel your token first, then switch hotels");
+          return;
+        }
+        selectedId = id; cart = {}; my = null; alertStage = 0; guide.crowd = true;
+        renderAll();
+        toast("🍽 " + rest().name + (lang === "ta" ? " select aayiduchu" : " selected"));
+      });
+    });
+  }
+
+  /* ---------- board ---------- */
+  function renderBoard(){
+    var r = rest();
+    var mineCalled = my && my.restId === r.id && (my.status === "called" || my.status === "seated");
+    $("servingNums").innerHTML = '<span class="' + (mineCalled ? "me" : "") + '">' +
+      tokenLabel(r, mineCalled ? my.id : r.nowSeating) + "</span>";
+    $("boardHotel").textContent = r.name + " · " + (lang === "ta" ? "lunch seating live" : "lunch seating live");
+    var next = r.waiting[0];
+    $("nextUp").textContent = next ? tokenLabel(r, next.id) : "—";
+    $("nextUpSub").textContent = next
+      ? next.name + " · " + next.party + (lang === "ta" ? " peru" : " people")
+      : (lang === "ta" ? "Queue empty — table ready!" : "Queue empty — table ready!");
+    $("waitingCount").textContent = r.waiting.length;
+    $("joinWait").textContent = joinWait(r) + " min";
+  }
+
+  /* ---------- customer: menu / cart / payment ---------- */
+  function cartItems(){
+    var r = rest(), out = [];
+    r.menu.forEach(function(d, i){
+      if (cart[i]) out.push({name:d.name, price:d.price, qty:cart[i]});
+    });
+    return out;
+  }
+  function cartTotal(){ return cartItems().reduce(function(a,i){ return a + i.price * i.qty; }, 0); }
+  function cartCount(){ return cartItems().reduce(function(a,i){ return a + i.qty; }, 0); }
+  function payNowAmount(){
+    var t = cartTotal();
+    if (payMethod === "full") return t;
+    if (payMethod === "advance") return Math.ceil(t * 0.2 / 10) * 10;
+    return 0;
+  }
+
+  function renderCustomer(){
+    var r = rest();
+    $("custTitle").textContent = r.name;
+    $("partyRow").innerHTML = [1,2,3,4,5,6].map(function(n){
+      return '<button type="button" class="chip' + (n === partySize ? " on" : "") + '" data-party="' + n + '">' +
+        n + (lang === "ta" ? " peru" : n === 1 ? " person" : " people") + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-party]"), function(btn){
+      btn.addEventListener("click", function(){ partySize = parseInt(btn.getAttribute("data-party"),10); renderCustomer(); });
+    });
+
+    $("menuLabel").textContent = lang === "ta"
+      ? "3 · Menu pre-book pannunga (optional, aana food fast-a varum)"
+      : "3 · Pre-book from the menu (optional, but food comes faster)";
+    $("menuList").innerHTML = r.menu.map(function(d, i){
+      var qty = cart[i] || 0;
+      return '<div class="dish' + (d.avail ? "" : " soldout") + '">' +
+        '<div class="dish-main"><b><span class="veg-dot' + (d.veg ? "" : " nonveg") + '"></span>' + esc(d.name) + "</b>" +
+        "<span>" + (d.tag ? d.tag + " · " : "") + (lang === "ta" ? "ready aaga ≈ " + d.mins + " nimisham" : "ready in ≈ " + d.mins + " min") + "</span></div>" +
+        '<span class="avail ' + (d.avail ? "yes" : "no") + '">' +
+          (d.avail ? (lang === "ta" ? "Available" : "Available") : (lang === "ta" ? "Sold out" : "Sold out")) + "</span>" +
+        '<span class="dish-price">' + inr(d.price) + "</span>" +
+        '<div class="qty">' +
+          '<button type="button" data-dec="' + i + '" ' + (qty === 0 ? "disabled" : "") + ' aria-label="Remove one">−</button>' +
+          '<span class="n">' + qty + "</span>" +
+          '<button type="button" class="add" data-inc="' + i + '" ' + (d.avail ? "" : "disabled") + ' aria-label="Add one">+</button>' +
+        "</div></div>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-inc]"), function(btn){
+      btn.addEventListener("click", function(){
+        var i = btn.getAttribute("data-inc"); cart[i] = (cart[i] || 0) + 1; renderCustomer();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-dec]"), function(btn){
+      btn.addEventListener("click", function(){
+        var i = btn.getAttribute("data-dec");
+        cart[i] = Math.max(0, (cart[i] || 0) - 1); if (!cart[i]) delete cart[i];
+        renderCustomer();
+      });
+    });
+
+    var items = cartItems(), total = cartTotal();
+    $("cartBox").innerHTML = items.length
+      ? items.map(function(i){
+          return '<div class="row"><span>' + esc(i.name) + " × " + i.qty + "</span><span>" + inr(i.price * i.qty) + "</span></div>";
+        }).join("") +
+        '<div class="row grand"><span>' + (lang === "ta" ? "Pre-book total (" + cartCount() + " items)" : "Pre-book total (" + cartCount() + " items)") +
+        "</span><b>" + inr(total) + "</b></div>"
+      : (lang === "ta"
+          ? "Innum food select pannala. Token mattum edukalam — aana pre-book panna table-la ukkandha udane food ready aaga start aagum. 🍽"
+          : "No food selected yet. You can take a token only — but pre-booking means the kitchen is ready the moment you sit. 🍽");
+
+    $("kitchenNote").innerHTML = lang === "ta"
+      ? "👨‍🍳 <b>Kitchen eppo start aagum?</b> Neenga 1 token away vandha kitchen-ku heads-up pogum, <b>check-in panna dhaan cooking start</b>. So food fresh, varala-na waste-um illa."
+      : "👨‍🍳 <b>When does the kitchen start?</b> They get a heads-up when you are 1 token away, and <b>cooking starts when you check in</b>. Food stays fresh, and nothing is wasted if you don't come.";
+
+    var adv = Math.ceil(total * 0.2 / 10) * 10;
+    var opts = [
+      {id:"hotel", amt: total ? inr(total) : "—",
+       title: lang === "ta" ? "Hotel-la pay pannunga" : "Pay at the restaurant",
+       sub: lang === "ta" ? "Saaptutu bill-la pay. Ippo edhuvum illa." : "Pay with your bill after eating. Nothing now."},
+      {id:"advance", amt: total ? inr(adv) : "—",
+       title: lang === "ta" ? "UPI advance (20%)" : "UPI advance (20%)",
+       sub: lang === "ta" ? "Chinna advance token confirm pannum, balance hotel-la. Fake token kammi aagum."
+                          : "Small advance confirms your token, balance at the hotel. Keeps fake tokens away."},
+      {id:"full", amt: total ? inr(total) : "—",
+       title: lang === "ta" ? "Full UPI pay ippove" : "Pay full by UPI now",
+       sub: lang === "ta" ? "Bill waiting illa — saaptutu kelambalam." : "No bill waiting — eat and leave."}
+    ];
+    $("payOptions").innerHTML = opts.map(function(o){
+      return '<button type="button" class="pay-opt' + (payMethod === o.id ? " on" : "") + '" data-pay="' + o.id + '">' +
+        '<span class="radio"></span><span><b>' + o.title + "</b><span>" + o.sub + '</span></span>' +
+        '<span class="amt">' + o.amt + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pay]"), function(btn){
+      btn.addEventListener("click", function(){ payMethod = btn.getAttribute("data-pay"); renderCustomer(); });
+    });
+
+    var wait = joinWait(r), totalTime = totalLunch(r, wait);
+    $("joinBtn").textContent = items.length
+      ? (lang === "ta"
+          ? "🎟 Token + food pre-book (" + inr(total) + ") · table ≈ " + wait + " nimisham"
+          : "🎟 Get token + pre-book food (" + inr(total) + ") · table in ≈ " + wait + " min")
+      : (lang === "ta"
+          ? "🎟 Token edukka · table ≈ " + wait + " nimisham · total lunch ≈ " + totalTime + " nimisham"
+          : "🎟 Get my token · table in ≈ " + wait + " min · total lunch ≈ " + totalTime + " min");
+  }
+
+  /* ---------- my token ---------- */
+  function myAhead(){
+    if (!my) return 0;
+    var r = restById(my.restId);
+    var idx = -1;
+    r.waiting.forEach(function(t, i){ if (t.id === my.id) idx = i; });
+    return idx < 0 ? 0 : idx;
+  }
+  function myWait(){
+    if (!my) return 0;
+    if (my.status !== "waiting") return 0;
+    var r = restById(my.restId);
+    return Math.max(2, myAhead() * r.perParty);
+  }
+  function payStatusText(){
+    if (!my || !my.items.length) return lang === "ta" ? "Food pre-book pannala — hotel-la order pannunga" : "No food pre-booked — order at the hotel";
+    if (my.pay === "full") return (lang === "ta" ? "✅ UPI full pay aayiduchu (demo): " : "✅ Paid in full by UPI (demo): ") + inr(my.total);
+    if (my.pay === "advance") return (lang === "ta"
+      ? "✅ UPI advance pay aayiduchu (demo): " + inr(my.payNow) + " · balance hotel-la " + inr(my.total - my.payNow)
+      : "✅ UPI advance paid (demo): " + inr(my.payNow) + " · balance at hotel " + inr(my.total - my.payNow));
+    return (lang === "ta" ? "🧾 Hotel-la pay pannunga: " : "🧾 Pay at the restaurant: ") + inr(my.total);
+  }
+
+  function renderMine(){
+    var has = !!my;
+    $("joinForm").style.display = has ? "none" : "";
+    $("myToken").style.display = has ? "" : "none";
+    if (!has){ renderCustomer(); return; }
+    var r = restById(my.restId);
+    $("myNum").textContent = tokenLabel(r, my.id);
+    $("myMeta").textContent = my.name + " · " + my.party + (lang === "ta" ? " peru · " : " people · ") + r.name;
+
+    var ahead = myAhead(), wait = myWait();
+    var leaveAt = new Date(Date.now() + Math.max(0, wait - r.travel) * 60000);
+    $("myAhead").textContent = my.status === "waiting" ? ahead : "0";
+    $("myWait").textContent = my.status === "waiting" ? "≈ " + wait + " min"
+      : my.status === "called" ? (lang === "ta" ? "Ippo!" : "Now!")
+      : my.status === "seated" ? (lang === "ta" ? "Ukkaandhaachu" : "Seated") : "—";
+    $("myLeave").textContent = my.status === "waiting"
+      ? (wait <= r.travel ? (lang === "ta" ? "Ippo!" : "Now!") : fmtTime(leaveAt))
+      : "🏃";
+    var pct = my.startAhead > 0 ? Math.round((1 - ahead / my.startAhead) * 100) : 100;
+    $("myProgress").style.width = (my.status === "waiting" ? Math.max(6, pct) : 100) + "%";
+
+    var totalTime = totalLunch(r, wait);
+    if (my.status === "waiting" && my.arrived){
+      $("leaveNote").innerHTML = lang === "ta"
+        ? "📍 <span>Neenga vandhaachu</span> — staff-ku theriyum. Munnadi " + ahead + " party, turn vandha udane table. Queue order fair-a dhaan irukkum."
+        : "📍 <span>You're here</span> — staff know. " + ahead + " party ahead, table the moment your turn comes. Queue order stays fair.";
+    } else if (my.status === "waiting"){
+      $("leaveNote").innerHTML = wait <= r.travel
+        ? (lang === "ta" ? "🏃 <span>Ippove kelambunga</span> — unga turn near! Total lunch ≈ " + totalTime + " nimisham."
+                         : "🏃 <span>Leave office now</span> — your turn is close! Total lunch ≈ " + totalTime + " min.")
+        : (lang === "ta"
+            ? "☕ Office-la relax pannunga. <span>" + fmtTime(leaveAt) + "</span> kelambina correct-a table-ku varuveenga. Total lunch ≈ " + totalTime + " nimisham."
+            : "☕ Relax at your desk. Leave at <span>" + fmtTime(leaveAt) + "</span> and walk straight to your table. Total lunch ≈ " + totalTime + " min.");
+    } else if (my.status === "seated"){
+      $("leaveNote").innerHTML = lang === "ta"
+        ? "👨‍🍳 Kitchen cooking start aayiduchu — food ≈ <span>" + r.kitchen + " nimishathula</span> table-ku varum. Nalla saapdunga!"
+        : "👨‍🍳 Kitchen has started cooking — food reaches your table in ≈ <span>" + r.kitchen + " min</span>. Enjoy your lunch!";
+    } else {
+      $("leaveNote").innerHTML = "";
+    }
+
+    var holdStatus = $("holdStatus");
+    if (my.status === "waiting"){
+      var prev = ahead > 0 ? r.waiting[ahead - 1] : null;
+      holdStatus.classList.add("show");
+      if (my.arrived){
+        holdStatus.innerHTML = lang === "ta"
+          ? "⏸ <b>5-nimisham hold: start aagala.</b> Neenga check-in panniteenga, so token <b>" + tokenLabel(r, my.id) + "</b> call panna udane table — countdown thevaiye illa."
+          : "⏸ <b>5-minute hold: not started.</b> You're checked in, so when token <b>" + tokenLabel(r, my.id) + "</b> is called you go straight to the table — no countdown needed.";
+      } else if (prev){
+        holdStatus.innerHTML = lang === "ta"
+          ? "⏸ <b>5-nimisham hold: innum start aagala.</b><br>Token <b>" + tokenLabel(r, prev.id) + "</b> mudinju, unga token <b>" + tokenLabel(r, my.id) + "</b> call panna <b>appodhaan</b> 5-nimisham countdown start aagum. Adhu varaikkum hold-um illa, auto-cancel-um illa."
+          : "⏸ <b>5-minute hold: not started yet.</b><br>It starts <b>only after token " + tokenLabel(r, prev.id) + " is completed and your token " + tokenLabel(r, my.id) + " is called</b>. Until then there is no hold countdown and your token cannot auto-cancel.";
+      } else {
+        holdStatus.innerHTML = lang === "ta"
+          ? "⏸ <b>5-nimisham hold: innum start aagala.</b><br>Neenga dhaan aduthu. Staff unga token <b>" + tokenLabel(r, my.id) + "</b> call panna <b>appodhaan</b> 5-nimisham countdown start aagum."
+          : "⏸ <b>5-minute hold: not started yet.</b><br>You're next in line. The 5-minute countdown starts <b>only when staff call your token " + tokenLabel(r, my.id) + "</b> — not before.";
+      }
+    } else {
+      holdStatus.classList.remove("show");
+      holdStatus.innerHTML = "";
+    }
+
+    $("orderSummary").innerHTML =
+      (my.items.length
+        ? my.items.map(function(i){
+            return '<div class="row"><span>' + esc(i.name) + " × " + i.qty + "</span><span>" + inr(i.price * i.qty) + "</span></div>";
+          }).join("") +
+          '<div class="row grand"><span>' + (lang === "ta" ? "Pre-book total" : "Pre-book total") + "</span><span>" + inr(my.total) + "</span></div>"
+        : "") +
+      '<div style="margin-top:6px">' + payStatusText() + "</div>" +
+      (my.items.length && my.status === "waiting"
+        ? '<div style="margin-top:4px;color:var(--muted)">' +
+          (ahead <= 1
+            ? (lang === "ta" ? "👨‍🍳 Kitchen-ku heads-up poayiduchu — check-in panna cooking start aagum."
+                             : "👨‍🍳 Kitchen has the heads-up — cooking starts when you check in.")
+            : (lang === "ta" ? "👨‍🍳 Kitchen innum start pannala — neenga near vandha dhaan, food fresh-a irukkum."
+                             : "👨‍🍳 Kitchen hasn't started yet — it starts when you're near, so food stays fresh."))
+          + "</div>"
+        : "");
+
+    var hold = $("holdBanner"), seated = $("seatedBanner"), rejected = $("rejectedBanner");
+    hold.classList.toggle("show", my.status === "called");
+    seated.classList.toggle("show", my.status === "seated");
+    rejected.classList.toggle("show", my.status === "rejected");
+    if (my.status === "called") renderHold();
+    if (my.status === "seated"){
+      seated.innerHTML = lang === "ta"
+        ? "🎉 Table kedachiduchu, " + esc(my.name) + "! Food ready aagitu irukku. " + breakMins + "-nimisham break-kulla saaptutu poiralam. ✅"
+        : "🎉 You're seated, " + esc(my.name) + "! Food is on its way. Lunch fits inside your " + breakMins + "-min break. ✅";
+    }
+    if (my.status === "rejected"){
+      rejected.innerHTML = lang === "ta"
+        ? "❌ Token " + tokenLabel(r, my.id) + " cancel aayiduchu — 5 nimisham hold-la varala. Table adutha party-ku poayiduchu. Marupadiyum token edukalam."
+        : "❌ Token " + tokenLabel(r, my.id) + " was cancelled — no arrival within the 5-minute hold. The table went to the next party. You can take a fresh token.";
+    }
+
+    var checkin = $("checkinBtn"), cancel = $("cancelBtn");
+    if (my.status === "waiting"){
+      checkin.style.display = "";
+      checkin.disabled = !!my.arrived;
+      checkin.textContent = my.arrived
+        ? (lang === "ta" ? "✓ Check-in aayiduchu — turn-ku wait pannunga" : "✓ Checked in — waiting for your turn")
+        : (lang === "ta" ? "📍 Naan vandhuten — check in" : "📍 I'm here — check in");
+      cancel.textContent = lang === "ta" ? "Token cancel pannu" : "Cancel my token";
+    } else if (my.status === "called"){
+      checkin.style.display = "";
+      checkin.disabled = false;
+      checkin.textContent = lang === "ta" ? "📍 Naan vandhuten — table-ku vaanga" : "📍 I'm here — take my table";
+      cancel.textContent = lang === "ta" ? "Token cancel pannu" : "Cancel my token";
+    } else if (my.status === "seated"){
+      checkin.style.display = "none";
+      cancel.textContent = lang === "ta" ? "Saaptachu — pudhu token" : "Done eating — take a new token";
+    } else {
+      checkin.style.display = "none";
+      cancel.textContent = lang === "ta" ? "Pudhu token edukka" : "Take a fresh token";
+    }
+  }
+
+  function renderHold(){
+    if (!my || my.status !== "called" || !holdEndsAt) return;
+    var left = Math.max(0, Math.round((holdEndsAt - Date.now()) / 1000));
+    var mm = Math.floor(left / 60), ss = left % 60;
+    $("holdBanner").innerHTML =
+      (lang === "ta" ? "🔔 Unga token " : "🔔 Your token ") + tokenLabel(restById(my.restId), my.id) +
+      (lang === "ta" ? " call aayiduchu — 5-nimisham hold <b>ippo dhaan</b> start!" : " has been called — your 5-minute hold starts <b>now</b>!") +
+      '<div class="hold-count">' + mm + ":" + pad(ss) + "</div>" +
+      (lang === "ta"
+        ? "Indha time-kulla vaanga — illana token <b>auto-cancel</b> aayidum, table adutha party-ku pogum."
+        : "Reach within this time — otherwise your token <b>auto-cancels</b> and the table goes to the next party.");
+  }
+
+  /* ---------- staff ---------- */
+  function renderStaff(){
+    var r = rest();
+    $("statSeated").textContent = r.seatedToday;
+    $("statWaiting").textContent = r.waiting.length;
+    $("statPrebook").textContent = r.waiting.filter(function(t){ return t.prebook; }).length;
+    $("statNoshow").textContent = noshowCount;
+    $("ruleBox").innerHTML = lang === "ta"
+      ? "<b>5-nimisham rule:</b> hold token call panna dhaan start aagum — token 9 mudinju, token 10 call panna, <b>appodhaan</b> token 10-ku 5 nimisham. Munnadi tokens irukkum bodhu countdown-um illa, auto-cancel-um illa. Call panna customer 5 nimishathula varala-na andha token reject/cancel, table adutha party-ku."
+      : "<b>The 5-minute rule:</b> the hold starts <b>only when a token is called</b> — token 9 finishes, token 10 is called, <b>then</b> token 10 gets 5 minutes. While earlier tokens are still ahead, there is no countdown and no auto-cancel. If the called customer doesn't arrive within those 5 minutes, that token is rejected/cancelled and the table goes to the next party.";
+    $("nextBtn").disabled = !r.waiting.length || (my && my.status === "called");
+    $("noshowBtn").disabled = !(my && my.status === "called");
+    renderStaffExtras(r);
+
+    if (!r.waiting.length && !(my && my.status === "called")){
+      $("queueList").innerHTML = '<div class="qempty">' +
+        (lang === "ta" ? "Queue empty! 🎉 Table ready — walk-in add pannunga, illa neengale token edunga."
+                       : "Queue is empty! 🎉 Tables are free — add a walk-in, or take a token yourself.") + "</div>";
+      return;
+    }
+    var rows = "";
+    if (my && my.restId === r.id && my.status === "called"){
+      rows += '<div class="qrow called me"><div class="qnum">' + tokenLabel(r, my.id) + "</div>" +
+        '<div class="qmain"><b>' + esc(my.name) + "</b><span>" + my.party + (lang === "ta" ? " peru · call aayiduchu · 5-nimisham countdown odudhu" : " people · called · 5-min countdown running") + "</span></div>" +
+        '<span class="qtag called">' + (lang === "ta" ? "Called · 5 min" : "Called · 5 min") + "</span></div>";
+    }
+    rows += r.waiting.map(function(t, i){
+      var isMe = my && my.restId === r.id && t.id === my.id;
+      var tag = isMe ? (my.arrived ? (lang === "ta" ? "Neenga · Vandhaachu ✓" : "You · Arrived ✓") : (lang === "ta" ? "Neenga" : "You"))
+        : i === 0 ? (lang === "ta" ? "Aduthu" : "Next") : t.source;
+      var eta = "≈ " + Math.max(2, i * r.perParty) + " min";
+      return '<div class="qrow' + (isMe ? " me" : "") + '"><div class="qnum">' + tokenLabel(r, t.id) + "</div>" +
+        '<div class="qmain"><b>' + esc(t.name) + "</b><span>" + t.party + (lang === "ta" ? " peru" : " people") +
+        (t.prebook ? (lang === "ta" ? " · food pre-booked 🍽" : " · food pre-booked 🍽") : "") + " · " + eta +
+        (lang === "ta" ? " · ⏸ hold start aagala" : " · ⏸ hold not started") + "</span></div>" +
+        '<span class="qtag ' + (isMe ? "you" : i === 0 ? "next" : "") + '">' + tag + "</span></div>";
+    }).join("");
+    $("queueList").innerHTML = rows;
+  }
+
+
+  function renderStaffExtras(r){
+    var pre = r.waiting.filter(function(t){ return t.prebook; });
+    var preValue = pre.reduce(function(a,t){ return a + (t.prebookAmt || 0); }, 0);
+    $("ownerStrip").innerHTML = lang === "ta"
+      ? "💰 Queue-la pre-booked orders: <b>" + pre.length + " · " + inr(preValue) + "</b> · Pudhusa join panna table ≈ <b>" +
+        joinWait(r) + " nimisham</b> · Inniku seated: <b>" + r.seatedToday + " parties</b>"
+      : "💰 Pre-booked orders in queue: <b>" + pre.length + " · " + inr(preValue) + "</b> · Join now, table in ≈ <b>" +
+        joinWait(r) + " min</b> · Seated today: <b>" + r.seatedToday + " parties</b>";
+
+    if (!pre.length){
+      $("kitchenBox").innerHTML = lang === "ta"
+        ? "👨‍🍳 Ippo pre-booked order edhuvum queue-la illa. Customer food pre-book panna, kitchen-ku inga heads-up varum — cooking check-in-la dhaan start aagum."
+        : "👨‍🍳 No pre-booked orders in the queue right now. When a customer pre-books, the kitchen sees the heads-up here — cooking still starts only at check-in.";
+    } else {
+      $("kitchenBox").innerHTML = pre.map(function(t){
+        var idx = r.waiting.indexOf(t);
+        var eta = Math.max(2, idx * r.perParty);
+        var items = (my && my.restId === r.id && t.id === my.id && my.items.length)
+          ? " — " + my.items.map(function(i){ return esc(i.name) + " ×" + i.qty; }).join(", ")
+          : "";
+        return "👨‍🍳 <b>" + tokenLabel(r, t.id) + " · " + esc(t.name) + "</b> (" + t.party +
+          (lang === "ta" ? " peru" : " people") + ") · " + inr(t.prebookAmt || 0) + items +
+          (lang === "ta" ? " · table ≈ " + eta + " nimisham, apram cooking start" : " · table in ≈ " + eta + " min, then cooking starts");
+      }).join("<br>");
+    }
+
+    $("menuCtl").innerHTML = r.menu.map(function(d, i){
+      return '<div class="menu-ctl-row"><span class="nm">' + esc(d.name) +
+        "<small>" + inr(d.price) + " · " + (lang === "ta" ? "ready ≈ " + d.mins + " nimisham" : "ready in ≈ " + d.mins + " min") + "</small></span>" +
+        '<button type="button" class="avail-btn ' + (d.avail ? "yes" : "no") + '" data-avail="' + i + '">' +
+        (d.avail ? (lang === "ta" ? "● Available" : "● Available") : (lang === "ta" ? "● Sold out" : "● Sold out")) +
+        "</button></div>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-avail]"), function(btn){
+      btn.addEventListener("click", function(){
+        var i = parseInt(btn.getAttribute("data-avail"), 10);
+        var d = rest().menu[i];
+        d.avail = !d.avail;
+        if (!d.avail && cart[i]) delete cart[i];
+        toast(d.avail
+          ? "✅ " + d.name + (lang === "ta" ? " marupadiyum available" : " is available again")
+          : "🚫 " + d.name + (lang === "ta" ? " sold out — customer menu-la udane theriyum" : " sold out — customers see it instantly"));
+        renderAll();
+      });
+    });
+  }
+
+  /* ---------- presenter guide ---------- */
+  var GUIDE_STEPS = [
+    {target:"hotels",
+     en:"Tap a hotel card — show green / yellow / red live crowd",
+     ta:"Hotel card tap pannunga — green / yellow / red live crowd kaatunga",
+     hintEn:"Step 1 of 6 · tap to jump there", hintTa:"Step 1 of 6 · anga poga tap pannunga"},
+    {target:"demo",
+     en:"Add a dish — show menu pre-book and sold-out items",
+     ta:"Oru dish add pannunga — menu pre-book + sold-out kaatunga",
+     hintEn:"Step 2 of 6", hintTa:"Step 2 of 6"},
+    {target:"demo",
+     en:"Tap “Get my token” — show the WhatsApp confirmation",
+     ta:"“Token edukka” tap pannunga — WhatsApp confirmation kaatunga",
+     hintEn:"Step 3 of 6", hintTa:"Step 3 of 6"},
+    {target:"demo",
+     en:"Staff taps “Next table” — queue moves live, alerts go out",
+     ta:"Staff “Adutha table” tap pannuvaanga — queue live-a move aagum",
+     hintEn:"Step 4 of 6 · or switch on Auto demo", hintTa:"Step 4 of 6 · illa Auto demo on pannunga"},
+    {target:"demo",
+     en:"Your token is called — only now does the 5-minute hold start",
+     ta:"Unga token call aayiduchu — ippo dhaan 5-nimisham hold start",
+     hintEn:"Step 5 of 6 · this is the rule owners love", hintTa:"Step 5 of 6 · owner-ku pidicha rule idhu dhaan"},
+    {target:"demo",
+     en:"Tap “I'm here” — seated, kitchen starts cooking",
+     ta:"“Naan vandhuten” tap pannunga — seated, kitchen cooking start",
+     hintEn:"Step 6 of 6", hintTa:"Step 6 of 6"}
+  ];
+  function guideDone(){
+    return [
+      guide.crowd || !!my,
+      cartCount() > 0 || !!my,
+      !!my,
+      guide.next,
+      guide.hold || !!(my && (my.status === "called" || my.status === "seated" || my.status === "rejected")),
+      !!(my && my.status === "seated")
+    ];
+  }
+  function renderGuide(){
+    var done = guideDone();
+    var now = done.indexOf(false);
+    var btn = $("guideStep");
+    if (now === -1){
+      btn.innerHTML = (lang === "ta"
+        ? "🎉 Full flow kaatiyaachu! Ippo owner gains + free pilot paarunga ↓"
+        : "🎉 Full flow shown! Now show the owner gains + free pilot ↓") +
+        "<small>" + (lang === "ta" ? "6 of 6 mudinjadhu · tap panna anga pogum" : "6 of 6 done · tap to jump there") + "</small>";
+      btn.setAttribute("data-target", "owner");
+    } else {
+      var st = GUIDE_STEPS[now];
+      btn.innerHTML = esc(lang === "ta" ? st.ta : st.en) +
+        "<small>" + esc(lang === "ta" ? st.hintTa : st.hintEn) + "</small>";
+      btn.setAttribute("data-target", st.target);
+    }
+    $("guideDots").innerHTML = done.map(function(d, i){
+      return '<span class="g-dot' + (d ? " done" : i === now ? " now" : "") + '">' + (d ? "✓" : i + 1) + "</span>";
+    }).join("");
+  }
+
+  /* ---------- owner ROI estimate ---------- */
+  function renderRoi(){
+    var cust = parseInt($("roiCust").value, 10),
+        bill = parseInt($("roiBill").value, 10),
+        walk = parseInt($("roiWalk").value, 10);
+    $("roiCustOut").textContent = cust;
+    $("roiBillOut").textContent = inr(bill);
+    $("roiWalkOut").textContent = walk + "%";
+    var lost = cust * walk / 100, recovered = lost / 2;
+    var perDay = recovered * bill, perMonth = perDay * 26;
+    var fee = 1499, payback = perDay > 0 ? Math.max(1, Math.ceil(fee / perDay)) : 0;
+    var recTxt = (Math.round(recovered * 10) / 10).toLocaleString("en-IN");
+    $("roiResult").innerHTML =
+      '<div class="r-label">' + (lang === "ta" ? "Extra lunch revenue / maasam" : "Extra lunch revenue / month") + "</div>" +
+      '<div class="r-big">≈ ' + inr(Math.round(perMonth / 100) * 100) + "</div>" +
+      (lang === "ta"
+        ? "<p>Queue paathu poara <b>" + (Math.round(lost * 10) / 10) + " customer/day</b>-la paadhi, <b>" + recTxt +
+          " peru/day</b> thirumba vandhaale podhum.<br>WaitLess fee <b>₹999–1,999/maasam</b> — <b>" + payback +
+          " lunch day</b>-laye adhu pay aayidum.</p>"
+        : "<p>That is just half of the <b>" + (Math.round(lost * 10) / 10) + " customers/day</b> who walk away — <b>" +
+          recTxt + " back per day</b>.<br>WaitLess at <b>₹999–1,999/month</b> pays for itself in about <b>" +
+          payback + " lunch day" + (payback === 1 ? "" : "s") + "</b>.</p>");
+  }
+
+  function renderAll(){
+    renderBudget(); renderRestaurants(); renderBoard(); renderMine(); renderStaff(); renderWa();
+    renderGuide(); renderRoi();
+    $("standeeHotel").textContent = rest().name;
+  }
+
+  /* ---------- actions ---------- */
+  function checkAlerts(){
+    if (!my || my.status !== "waiting") return;
+    var ahead = myAhead(), r = restById(my.restId);
+    if (ahead <= 1 && alertStage < 2){
+      alertStage = 2;
+      waPush(lang === "ta"
+        ? "⏰ " + esc(my.name) + ", unga turn near! Munnadi <b>" + ahead + " party</b> dhaan. <b>Ippove kelambunga</b> — hold innum start aagala — token <b>" + tokenLabel(r, my.id) + "</b> call panna appodhaan 5 nimisham start aagum."
+        : "⏰ " + esc(my.name) + ", your turn is near! Only <b>" + ahead + " party</b> ahead. <b>Leave office now</b> — your 5-minute hold has not started yet — it starts only when token <b>" + tokenLabel(r, my.id) + "</b> is called.");
+      toast(lang === "ta" ? "⏰ Turn near! WhatsApp alert poachu" : "⏰ Turn near! WhatsApp alert sent");
+      beep();
+    } else if (ahead <= 3 && alertStage < 1){
+      alertStage = 1;
+      waPush(lang === "ta"
+        ? "👋 " + esc(my.name) + ", queue move aagudhu. Munnadi <b>" + ahead + " parties</b>, table ≈ <b>" + myWait() + " nimisham</b>."
+        : "👋 " + esc(my.name) + ", the queue is moving. <b>" + ahead + " parties</b> ahead, table in ≈ <b>" + myWait() + " min</b>.");
+    }
+  }
+
+  function joinQueue(){
+    var r = rest();
+    var name = ($("custName").value || "").trim() || "Guest";
+    var items = cartItems(), total = cartTotal();
+    var t = {id:r.nextToken, name:name, party:partySize, source:"Online", prebook:items.length > 0, prebookAmt:total};
+    r.waiting.push(t);
+    my = {restId:r.id, id:r.nextToken, name:name, party:partySize, items:items, total:total,
+          pay:payMethod, payNow:payNowAmount(), status:"waiting", arrived:false, startAhead:r.waiting.length - 1};
+    r.nextToken++;
+    alertStage = 0;
+    var wait = myWait(), leaveAt = new Date(Date.now() + Math.max(0, wait - r.travel) * 60000);
+    var orderLine = items.length
+      ? (lang === "ta"
+          ? "<br>🍽 Pre-book: " + items.map(function(i){ return esc(i.name) + " ×" + i.qty; }).join(", ") + " — " + inr(total) + ". " + payStatusText()
+          : "<br>🍽 Pre-booked: " + items.map(function(i){ return esc(i.name) + " ×" + i.qty; }).join(", ") + " — " + inr(total) + ". " + payStatusText())
+      : "";
+    waPush(lang === "ta"
+      ? "✅ Vanakkam " + esc(name) + "! " + esc(r.name) + "-la unga token <b>" + tokenLabel(r, my.id) + "</b> (" + partySize + " peru). Table ≈ <b>" + wait + " nimisham</b>, <b>" + fmtTime(leaveAt) + "</b> kelambunga." + orderLine + "<br>⏸ 5-nimisham hold innum start aagala. Munnadi tokens mudinju unga token call panna appodhaan 5 nimisham start aagum."
+      : "✅ Hi " + esc(name) + "! Your token at " + esc(r.name) + " is <b>" + tokenLabel(r, my.id) + "</b> (" + partySize + " people). Table in ≈ <b>" + wait + " min</b>, leave office by <b>" + fmtTime(leaveAt) + "</b>." + orderLine + "<br>⏸ Your 5-minute hold has <b>not</b> started yet. It starts only after the tokens ahead of you are done and your token is called.");
+    toast("🎟 " + (lang === "ta" ? "Token " : "Token ") + tokenLabel(r, my.id) + (lang === "ta" ? " ready!" : " is yours!"));
+    renderAll(); checkAlerts();
+  }
+
+  function callMine(){
+    guide.hold = true;
+    var r = restById(my.restId);
+    if (my.arrived){
+      r.waiting = r.waiting.filter(function(t){ return t.id !== my.id; });
+      seatMine();
+      toast(lang === "ta" ? "🎉 Neenga already inga irukkeenga — table unga dhaan!" : "🎉 You're already here — straight to your table!");
+      return;
+    }
+    r.waiting = r.waiting.filter(function(t){ return t.id !== my.id; });
+    my.status = "called";
+    holdEndsAt = Date.now() + HOLD_SECS * 1000;
+    clearInterval(holdTimer);
+    holdTimer = setInterval(function(){
+      if (!my || my.status !== "called"){ clearInterval(holdTimer); return; }
+      renderHold();
+      if (Date.now() >= holdEndsAt) expireToken(false);
+    }, 500);
+    waPush(lang === "ta"
+      ? "🔔 <b>Unga token call aayiduchu, " + esc(my.name) + "!</b> Token <b>" + tokenLabel(r, my.id) + "</b> — 5-nimisham hold <b>ippo dhaan start</b>. <b>5 nimishathula</b> vaanga, illana token cancel aayidum."
+      : "🔔 <b>Your token has been called, " + esc(my.name) + "!</b> Token <b>" + tokenLabel(r, my.id) + "</b> — your 5-minute hold starts <b>now</b>. Reach within <b>5 minutes</b> or the token auto-cancels.");
+    toast(lang === "ta" ? "🔔 Token call aayiduchu! 5-nimisham hold ippo dhaan start" : "🔔 Token called! 5-minute hold starts now");
+    beep();
+    renderAll();
+  }
+
+  function expireToken(simulated){
+    if (!my || my.status !== "called") return;
+    var r = restById(my.restId);
+    clearInterval(holdTimer); holdEndsAt = null;
+    my.status = "rejected"; noshowCount++;
+    waPush(lang === "ta"
+      ? "❌ Sorry " + esc(my.name) + ", token <b>" + tokenLabel(r, my.id) + "</b> cancel aayiduchu — 5 nimisham hold-la varala. Table adutha party-ku poayiduchu. Marupadiyum token edukalam."
+      : "❌ Sorry " + esc(my.name) + ", token <b>" + tokenLabel(r, my.id) + "</b> was cancelled — no arrival within the 5-minute hold. The table went to the next party. You can take a fresh token.");
+    toast(lang === "ta" ? "❌ Token cancel — 5 nimisham hold mudinjadhu" : "❌ Token cancelled — 5-minute hold expired");
+    renderAll();
+    // table goes to the next party
+    setTimeout(function(){ advanceQueue(true); }, 600);
+  }
+
+  function advanceQueue(silent){
+    guide.next = true;
+    var r = rest();
+    if (my && my.status === "called") return;
+    if (!r.waiting.length) return;
+    var next = r.waiting[0];
+    if (my && my.restId === r.id && next.id === my.id && my.status === "waiting"){
+      callMine();
+      return;
+    }
+    r.waiting.shift();
+    r.nowSeating = next.id;
+    r.seatedToday++;
+    if (!silent){
+      toast("⏭ " + tokenLabel(r, next.id) + " · " + next.name +
+        (lang === "ta" ? " table-ku poitaanga" : " seated at their table"));
+    }
+    renderAll(); checkAlerts();
+  }
+
+  function addWalkin(){
+    var r = rest();
+    var w = WALKINS[walkinIdx % WALKINS.length]; walkinIdx++;
+    r.waiting.push({id:r.nextToken, name:w.name, party:w.party, source:"Walk-in", prebook:false});
+    toast("🚶 " + w.name + (lang === "ta" ? " walk-in · Token " : " walked in · Token ") + tokenLabel(r, r.nextToken));
+    r.nextToken++;
+    renderAll();
+  }
+
+  function seatMine(){
+    var r = restById(my.restId);
+    clearInterval(holdTimer); holdEndsAt = null;
+    my.status = "seated";
+    r.nowSeating = my.id;
+    r.seatedToday++;
+    waPush(lang === "ta"
+      ? "🎉 Welcome " + esc(my.name) + "! Table ready, " + (my.items.length ? "kitchen cooking start aayiduchu — food ≈ <b>" + r.kitchen + " nimisham</b>." : "menu-la order pannunga.") + " Nalla saapdunga! 🍽"
+      : "🎉 Welcome " + esc(my.name) + "! You're seated, " + (my.items.length ? "the kitchen has started — food in ≈ <b>" + r.kitchen + " min</b>." : "please order from the menu.") + " Enjoy your lunch! 🍽");
+    beep();
+    renderAll();
+  }
+
+  function checkIn(){
+    if (!my) return;
+    var r = restById(my.restId);
+    if (my.status === "waiting"){
+      // Arrived early: staff know you're here, but the queue order stays fair.
+      my.arrived = true;
+      var ahead = myAhead();
+      waPush(lang === "ta"
+        ? "📍 Check-in aayiduchu, " + esc(my.name) + "! Neenga vandhadhu hotel-ku theriyum. Munnadi <b>" + ahead +
+          " party</b> — token <b>" + tokenLabel(r, my.id) + "</b> call panna udane table, waiting area-la irunga."
+        : "📍 Checked in, " + esc(my.name) + "! The hotel knows you're here. <b>" + ahead +
+          " party</b> ahead — the moment token <b>" + tokenLabel(r, my.id) + "</b> is called, the table is yours.");
+      toast(lang === "ta" ? "📍 Check-in done — staff-ku theriyum, turn vandha table" : "📍 Checked in — staff know you're here");
+      renderAll();
+      return;
+    }
+    if (my.status === "called"){
+      seatMine();
+      toast(lang === "ta" ? "🎉 Check-in done — table unga dhaan!" : "🎉 Checked in — the table is yours!");
+    }
+  }
+
+  function clearMy(){
+    if (my && (my.status === "waiting")){
+      var r = restById(my.restId);
+      r.waiting = r.waiting.filter(function(t){ return t.id !== my.id; });
+    }
+    clearInterval(holdTimer); holdEndsAt = null;
+    my = null; cart = {}; alertStage = 0;
+    renderAll();
+  }
+
+  function setAuto(on){
+    autoOn = on;
+    $("autoToggle").checked = on;
+    $("autoBar").style.display = on ? "block" : "none";
+    clearTimeout(autoTimer);
+    if (on){
+      toast(lang === "ta" ? "▶ Auto demo start — tables thana free aagum" : "▶ Auto demo on — tables free up on their own");
+      scheduleAuto();
+    }
+  }
+  function scheduleAuto(){
+    if (!autoOn) return;
+    var fill = $("autoBarFill");
+    fill.style.transition = "none"; fill.style.width = "0%";
+    void fill.offsetWidth;
+    fill.style.transition = "width 5s linear"; fill.style.width = "100%";
+    autoTimer = setTimeout(function(){
+      if (my && my.status === "called"){
+        // pause while the user's table is held — they must check in
+      } else if (rest().waiting.length){
+        advanceQueue(false);
+      } else {
+        addWalkin();
+      }
+      scheduleAuto();
+    }, 5000);
+  }
+
+  function setLang(l){
+    lang = l;
+    $("langEn").classList.toggle("on", l === "en");
+    $("langTa").classList.toggle("on", l === "ta");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-en]"), function(el){
+      el.textContent = el.getAttribute(l === "ta" ? "data-ta" : "data-en");
+    });
+    renderAll();
+  }
+
+  $("joinBtn").addEventListener("click", joinQueue);
+  $("nextBtn").addEventListener("click", function(){ advanceQueue(false); });
+  $("walkinBtn").addEventListener("click", addWalkin);
+  $("noshowBtn").addEventListener("click", function(){ expireToken(true); });
+  $("checkinBtn").addEventListener("click", checkIn);
+  $("cancelBtn").addEventListener("click", function(){
+    var wasWaiting = my && my.status === "waiting";
+    var wasCalled = my && my.status === "called";
+    clearMy();
+    if (wasWaiting || wasCalled){
+      toast(lang === "ta" ? "Token cancel aayiduchu" : "Your token was cancelled");
+    }
+  });
+  $("resetBtn").addEventListener("click", function(){
+    setAuto(false);
+    clearInterval(holdTimer); holdEndsAt = null;
+    RESTAURANTS = JSON.parse(INITIAL_RESTAURANTS);
+    selectedId = "sai"; partySize = 2; cart = {}; payMethod = "hotel";
+    my = null; waMsgs = []; alertStage = 0; noshowCount = 0; walkinIdx = 0;
+    guide = {crowd:false, next:false, hold:false};
+    renderAll();
+    toast(lang === "ta" ? "↺ Demo reset aayiduchu — fresh lunch rush" : "↺ Demo reset — fresh lunch rush");
+  });
+  $("autoToggle").addEventListener("change", function(e){ setAuto(e.target.checked); });
+  $("heroAuto").addEventListener("click", function(){
+    if (!my){
+      // pre-book the most-ordered dish so the full flow shows
+      if (!cartCount()) cart[0] = partySize;
+      joinQueue();
+    }
+    setAuto(true);
+    document.getElementById("demo").scrollIntoView({behavior:"smooth"});
+  });
+  $("notifyToggle").addEventListener("change", function(e){
+    toast(e.target.checked
+      ? (lang === "ta" ? "🔔 WhatsApp alerts on" : "🔔 WhatsApp alerts on")
+      : (lang === "ta" ? "🔕 Alerts off — neengale page paakanum" : "🔕 Alerts off — you'd have to keep checking the page"));
+  });
+  $("langEn").addEventListener("click", function(){ setLang("en"); });
+  $("langTa").addEventListener("click", function(){ setLang("ta"); });
+
+  $("guideClose").addEventListener("click", function(){
+    $("demoGuide").style.display = "none";
+    $("guideMini").style.display = "";
+  });
+  $("guideShow").addEventListener("click", function(){
+    $("demoGuide").style.display = "";
+    $("guideMini").style.display = "none";
+  });
+  $("guideStep").addEventListener("click", function(){
+    var t = document.getElementById($("guideStep").getAttribute("data-target") || "hotels");
+    if (t) t.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  ["roiCust","roiBill","roiWalk"].forEach(function(id){
+    $(id).addEventListener("input", renderRoi);
+  });
+
+  $("copyPitch").addEventListener("click", function(){
+    var msg = "Vanakkam sir 🙏 Naan Srinath. Unga hotel lunch queue-ku oru chinna system vechirukken — WaitLess.\n\n" +
+      "• Customer office-la irundhe crowd check panni token edukalam\n" +
+      "• Food pre-book pannalam, sold-out menu-la theriyum\n" +
+      "• Token call panna table 5 nimisham hold, varala-na auto-cancel — table waste illa\n" +
+      "• Staff-ku velai: table free aana “Next table” ore tap dhaan\n" +
+      "• Customer app install panna thevai illa, QR scan podhum\n\n" +
+      "First 3 lunch days FREE pilot-la try pannalam. Menu photo + tables count + WhatsApp number kudutha, 15 nimishathula setup panniduven. Pilot numbers paathu apram decide pannunga — lock-in illa.\n\n" +
+      "Naalaikku lunch time-ku munnadi 10 nimisham demo kaatava?";
+    function done(){
+      toast(lang === "ta" ? "📋 Pitch copy aayiduchu — WhatsApp-la paste pannunga" : "📋 Pitch copied — paste it into WhatsApp");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(msg).then(done, function(){ fallbackCopy(msg, done); });
+    } else {
+      fallbackCopy(msg, done);
+    }
+  });
+  function fallbackCopy(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast(lang === "ta" ? "Copy aagala — pitch text-a manual-a copy pannunga" : "Copy failed — copy the pitch text manually"); }
+    document.body.removeChild(ta);
+  }
+
+  /* sample QR for the standee (encodes an honest demo message) */
+  (function initQr(){
+    var el = $("standeeQr");
+    var text = "WaitLess demo sample: this standee QR opens your hotel's lunch token page. No app download - token, menu pre-book, WhatsApp table alert, 5-minute hold.";
+    if (window.QRCode){
+      try{
+        new window.QRCode(el, {text:text, width:150, height:150, correctLevel:window.QRCode.CorrectLevel.M});
+        return;
+      }catch(e){}
+    }
+    // fallback pattern if the QR library is blocked
+    var c = document.createElement("canvas");
+    c.width = c.height = 150;
+    var ctx = c.getContext("2d"), n = 25, cell = 150 / n, seed = 42;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0,0,150,150);
+    ctx.fillStyle = "#10231f";
+    function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++){
+      if (rnd() > 0.52) ctx.fillRect(x*cell, y*cell, cell, cell);
+    }
+    [[0,0],[n-7,0],[0,n-7]].forEach(function(p){
+      ctx.fillStyle = "#10231f"; ctx.fillRect(p[0]*cell, p[1]*cell, 7*cell, 7*cell);
+      ctx.fillStyle = "#fff"; ctx.fillRect((p[0]+1)*cell, (p[1]+1)*cell, 5*cell, 5*cell);
+      ctx.fillStyle = "#10231f"; ctx.fillRect((p[0]+2)*cell, (p[1]+2)*cell, 3*cell, 3*cell);
+    });
+    el.appendChild(c);
+  })();
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
